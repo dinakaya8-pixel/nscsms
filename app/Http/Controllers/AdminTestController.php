@@ -53,6 +53,35 @@ class AdminTestController extends Controller
         return back()->with('success', 'Program deleted!');
     }
 
+    public function updateProgram(Request $request, Program $program): RedirectResponse
+    {
+        $validated = $request->validate([
+            'code' => 'required|string|max:20',
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'image' => 'nullable|image|max:2048',
+        ]);
+
+        $imagePath = $program->image_path;
+        if ($request->hasFile('image')) {
+            if (str_starts_with($imagePath, 'storage/')) {
+                Storage::disk('public')->delete(substr($imagePath, strlen('storage/')));
+            }
+
+            $path = $validated['image']->store('programs', 'public');
+            $imagePath = 'storage/'.$path;
+        }
+
+        $program->update([
+            'code' => $validated['code'],
+            'title' => $validated['title'],
+            'description' => $validated['description'],
+            'image_path' => $imagePath,
+        ]);
+
+        return back()->with('success', 'Program updated!');
+    }
+
     public function storeNews(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -92,5 +121,42 @@ class AdminTestController extends Controller
         $newsItem->delete();
 
         return back()->with('success', 'News item deleted!');
+    }
+
+    public function updateNews(Request $request, NewsItem $newsItem): RedirectResponse
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'excerpt' => 'required|string',
+            'category' => 'required|string',
+            'published_date' => 'required|date',
+            'image' => 'nullable|image|max:2048',
+        ]);
+
+        $isFeatured = $request->boolean('is_featured');
+        if ($isFeatured) {
+            NewsItem::where('id', '!=', $newsItem->id)->where('is_featured', true)->update(['is_featured' => false]);
+        }
+
+        $imagePath = $newsItem->image_path;
+        if ($request->hasFile('image')) {
+            if (str_starts_with($imagePath, 'storage/')) {
+                Storage::disk('public')->delete(substr($imagePath, strlen('storage/')));
+            }
+
+            $path = $validated['image']->store('news', 'public');
+            $imagePath = 'storage/'.$path;
+        }
+
+        $newsItem->update([
+            'title' => $validated['title'],
+            'excerpt' => $validated['excerpt'],
+            'category' => $validated['category'],
+            'published_date' => $validated['published_date'],
+            'is_featured' => $isFeatured,
+            'image_path' => $imagePath,
+        ]);
+
+        return back()->with('success', 'News item updated!');
     }
 }

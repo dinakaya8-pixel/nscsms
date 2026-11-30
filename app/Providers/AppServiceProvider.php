@@ -2,7 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\AcademicCalendarEvent;
+use App\Models\Accreditation;
 use App\Models\BoardMember;
+use App\Models\Facility;
+use App\Models\OfficeDirectory;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -17,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('*', function ($view) {
+            // 1. Administration & Board
             if (Schema::hasTable('board_members') && Schema::hasColumn('board_members', 'parent_id')) {
                 $boardRoots = BoardMember::whereNull('parent_id')
                     ->orderBy('sort_order')
@@ -32,8 +37,33 @@ class AppServiceProvider extends ServiceProvider
                 $allBoardMembers = collect();
             }
 
+            // 2. Accreditations & Recognition
+            $accreditations = Schema::hasTable('accreditations')
+                ? Accreditation::orderBy('sort_order')->orderBy('id')->get()
+                : collect();
+
+            // 3. Office Directory
+            $offices = Schema::hasTable('office_directories')
+                ? OfficeDirectory::orderBy('sort_order')->orderBy('name')->get()
+                : collect();
+
+            $facilities = Schema::hasTable('facilities')
+                ? Facility::orderBy('sort_order')->orderBy('id')->get()
+                : collect();
+
+            $calendarEvents = Schema::hasTable('academic_calendar_events')
+                ? AcademicCalendarEvent::orderBy('sort_order')
+                    ->orderBy('start_date')
+                    ->orderBy('id')
+                    ->get()
+                : collect();
+
             $view->with('boardRoots', $boardRoots)
-                  ->with('allBoardMembers', $allBoardMembers);
+                ->with('allBoardMembers', $allBoardMembers)
+                ->with('accreditations', $accreditations)
+                ->with('offices', $offices)
+                ->with('facilities', $facilities)
+                ->with('calendarEvents', $calendarEvents);
         });
     }
 }

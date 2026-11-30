@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\Http\Controllers;
 
+use App\Models\AcademicCalendarEvent;
 use App\Models\Accreditation;
+use App\Models\Program;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -25,5 +28,78 @@ class HomeControllerTest extends TestCase
             ->assertOk()
             ->assertSee("activeTab === 'about-accreditations'", false)
             ->assertSee('Quality Assurance');
+    }
+
+    public function test_landing_page_separates_ptcp_from_baccalaureate_programs(): void
+    {
+        $ptcpByCode = Program::create([
+            'code' => 'ptcp',
+            'title' => 'Professional Teacher Certificate',
+            'description' => 'A unit earner program.',
+            'image_path' => 'images/ptcp.jpg',
+        ]);
+
+        $ptcpByTitle = Program::create([
+            'code' => 'CERT',
+            'title' => 'Professional Teaching Certificate (pTcP)',
+            'description' => 'A second PTCP listing.',
+            'image_path' => 'images/cert.jpg',
+        ]);
+
+        $baccalaureateProgram = Program::create([
+            'code' => 'BSIT',
+            'title' => 'Bachelor of Science in Information Technology',
+            'description' => 'An undergraduate degree.',
+            'image_path' => 'images/bsit.jpg',
+        ]);
+
+        $expectedUnitEarnerIds = [$ptcpByCode->id, $ptcpByTitle->id];
+        sort($expectedUnitEarnerIds);
+        $expectedBaccalaureateIds = [$baccalaureateProgram->id];
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Baccalaureate Programs')
+            ->assertSee('Unit Earner Program')
+            ->assertDontSee('/admin-test/programs', false)
+            ->assertViewHas('unitEarnerPrograms', function (EloquentCollection $programs) use ($expectedUnitEarnerIds): bool {
+                $programIds = $programs->modelKeys();
+                sort($programIds);
+
+                return $programIds === $expectedUnitEarnerIds;
+            })
+            ->assertViewHas('baccalaureatePrograms', function (EloquentCollection $programs) use ($expectedBaccalaureateIds): bool {
+                $this->assertSame($expectedBaccalaureateIds, array_values($programs->modelKeys()));
+
+                return true;
+            });
+    }
+
+    public function test_landing_page_shows_empty_program_states_when_no_programs_exist(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('No baccalaureate programs are currently available.')
+            ->assertSee('The PTCP program is not currently listed.')
+            ->assertViewHas('unitEarnerPrograms', fn (EloquentCollection $programs): bool => $programs->isEmpty());
+    }
+
+    public function test_landing_page_passes_academic_calendar_events_to_the_calendar_view(): void
+    {
+        $event = AcademicCalendarEvent::create([
+            'academic_term' => '2nd Sem S.Y. 26-27',
+            'title' => 'Start of Classes',
+            'category' => 'Academic',
+            'start_date' => '2026-12-01',
+            'sort_order' => 0,
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('academicCalendarWidget()', false)
+            ->assertSee('Start of Classes')
+            ->assertSee('2026-12-01')
+            ->assertSee('aria-label="Previous month"', false)
+            ->assertViewHas('calendarEvents', fn (EloquentCollection $events): bool => $events->contains('id', $event->id));
     }
 }

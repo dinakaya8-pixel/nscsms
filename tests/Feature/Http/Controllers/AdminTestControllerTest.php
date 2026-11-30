@@ -123,6 +123,85 @@ class AdminTestControllerTest extends TestCase
         Storage::disk('public')->assertExists(substr($newsItem->image_path, strlen('storage/')));
     }
 
+    public function test_program_can_be_updated_without_replacing_its_image(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('programs/program.jpg', 'image');
+
+        $program = Program::create([
+            'code' => 'BSIT',
+            'title' => 'Information Technology',
+            'description' => 'Old description',
+            'image_path' => 'storage/programs/program.jpg',
+        ]);
+
+        $response = $this->put(route('admin.programs.update', $program), [
+            'code' => 'BSCS',
+            'title' => 'Computer Science',
+            'description' => 'Updated description',
+        ]);
+
+        $response->assertRedirect()
+            ->assertSessionHas('success', 'Program updated!');
+
+        $this->assertDatabaseHas('programs', [
+            'id' => $program->id,
+            'code' => 'BSCS',
+            'title' => 'Computer Science',
+            'description' => 'Updated description',
+            'image_path' => 'storage/programs/program.jpg',
+        ]);
+        Storage::disk('public')->assertExists('programs/program.jpg');
+    }
+
+    public function test_news_item_can_be_updated_and_featured_status_can_replace_existing_feature(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('news/news.jpg', 'image');
+
+        $previousFeaturedNews = NewsItem::create([
+            'title' => 'Previous Feature',
+            'excerpt' => 'Previous excerpt',
+            'category' => 'News',
+            'image_path' => 'images/previous.jpg',
+            'is_featured' => true,
+            'published_date' => '2026-11-17',
+        ]);
+        $newsItem = NewsItem::create([
+            'title' => 'Campus Update',
+            'excerpt' => 'Old excerpt',
+            'category' => 'Announcement',
+            'image_path' => 'storage/news/news.jpg',
+            'is_featured' => false,
+            'published_date' => '2026-11-18',
+        ]);
+
+        $response = $this->put(route('admin.news.update', $newsItem), [
+            'title' => 'Updated Campus Update',
+            'excerpt' => 'Updated excerpt',
+            'category' => 'News',
+            'published_date' => '2026-11-19',
+            'is_featured' => '1',
+        ]);
+
+        $response->assertRedirect()
+            ->assertSessionHas('success', 'News item updated!');
+
+        $this->assertDatabaseHas('news_items', [
+            'id' => $newsItem->id,
+            'title' => 'Updated Campus Update',
+            'excerpt' => 'Updated excerpt',
+            'category' => 'News',
+            'published_date' => '2026-11-19',
+            'is_featured' => true,
+        ]);
+        $this->assertDatabaseHas('news_items', [
+            'id' => $previousFeaturedNews->id,
+            'is_featured' => false,
+        ]);
+        Storage::disk('public')->assertExists('news/news.jpg');
+    }
+
     public function test_program_can_be_deleted_with_its_uploaded_image(): void
     {
         Storage::fake('public');
