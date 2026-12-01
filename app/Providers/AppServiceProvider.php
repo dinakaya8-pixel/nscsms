@@ -7,6 +7,7 @@ use App\Models\Accreditation;
 use App\Models\BoardMember;
 use App\Models\Facility;
 use App\Models\OfficeDirectory;
+use App\Models\Scholarship;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -58,12 +59,17 @@ class AppServiceProvider extends ServiceProvider
                     ->get()
                 : collect();
 
+            $scholarships = Schema::hasTable('scholarships')
+                ? Scholarship::orderBy('sort_order')->orderBy('id')->get()
+                : collect();
+
             $view->with('boardRoots', $boardRoots)
                 ->with('allBoardMembers', $allBoardMembers)
                 ->with('accreditations', $accreditations)
                 ->with('offices', $offices)
                 ->with('facilities', $facilities)
-                ->with('calendarEvents', $calendarEvents);
+                ->with('calendarEvents', $calendarEvents)
+                ->with('scholarships', $scholarships);
         });
     }
 }

@@ -7,6 +7,7 @@ use App\Http\Controllers\BoardMemberController;
 use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OfficeDirectoryController;
+use App\Http\Controllers\ScholarshipController;
 use App\Models\BoardMember;
 use Illuminate\Support\Facades\Route;
 
@@ -57,3 +58,8 @@ Route::delete('/facilities/{facility}', [FacilityController::class, 'destroy'])-
 Route::post('/academic-calendar', [AcademicCalendarEventController::class, 'store'])->name('academic-calendar.store');
 Route::put('/academic-calendar/{academicCalendarEvent}', [AcademicCalendarEventController::class, 'update'])->name('academic-calendar.update');
 Route::delete('/academic-calendar/{academicCalendarEvent}', [AcademicCalendarEventController::class, 'destroy'])->name('academic-calendar.destroy');
+
+// CRUD routes for scholarships:
+Route::post('/scholarships', [ScholarshipController::class, 'store'])->name('scholarships.store');
+Route::put('/scholarships/{scholarship}', [ScholarshipController::class, 'update'])->name('scholarships.update');
+Route::delete('/scholarships/{scholarship}', [ScholarshipController::class, 'destroy'])->name('scholarships.destroy');

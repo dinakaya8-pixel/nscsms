@@ -29,17 +29,11 @@
         </div>
 
         <div x-show="activeTab === 'academics-departments'" x-cloak x-transition.opacity.duration.300ms class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-            <x-page-banner
+            <x-under-development
                 badge="Academics"
                 title="Academic Programs & Departments"
-                subtitle="Explore our degree offerings built for modern careers."
-                image="images/graduation-pic.jpg"
+                subtitle="Department information and academic offerings will be available here soon."
             />
-
-            @include('landing.academics.program-grid', [
-                'programs' => $baccalaureatePrograms,
-                'emptyMessage' => 'No baccalaureate programs are currently available.',
-            ])
         </div>
 
         <!-- ========================================================= -->

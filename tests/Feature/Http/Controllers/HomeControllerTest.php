@@ -102,4 +102,30 @@ class HomeControllerTest extends TestCase
             ->assertSee('aria-label="Previous month"', false)
             ->assertViewHas('calendarEvents', fn (EloquentCollection $events): bool => $events->contains('id', $event->id));
     }
+
+    public function test_landing_page_displays_medical_and_dental_services_on_the_health_tab(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee("activeTab === 'more-health'", false)
+            ->assertSee('Health Protocols')
+            ->assertSee('Medical and Dental')
+            ->assertSee('School Physician')
+            ->assertSee('School Dentist')
+            ->assertSee('routine health examinations, consultations, and minor treatment')
+            ->assertSee('routine dental examinations, consultations, and minor treatment');
+    }
+
+    public function test_landing_page_displays_guidance_and_counseling_services_in_more(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee("activeTab === 'more-guidance'", false)
+            ->assertSee('Guidance and Counseling Services')
+            ->assertSee('Guidance Coordinator')
+            ->assertSee('Kuya')
+            ->assertSee('Group Guidance and Enrichment Program')
+            ->assertSee('Student Inventory')
+            ->assertSee('Research and Information');
+    }
 }

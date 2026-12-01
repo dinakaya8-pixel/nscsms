@@ -132,8 +132,8 @@
                                 <p class="text-xs text-slate-500 mt-0.5">Assessment schedules and payment options</p>
                             </a>
                             <a href="#scholarships" @click.prevent="activeTab = 'admissions-scholarships'; window.scrollTo({top: 0, behavior: 'smooth'})" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
-                                <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Scholarships</div>
-                                <p class="text-xs text-slate-500 mt-0.5">Academic, athletic, and government-assisted grants</p>
+                                <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Scholarships &amp; Financial Aid</div>
+                                <p class="text-xs text-slate-500 mt-0.5">CHED, government, and partner financial assistance programs</p>
                             </a>
                         </div>
                     </div>
@@ -205,7 +205,7 @@
                     </div>
                 </div>
 
-                <!-- Highlighted "More" Button with Mega-Menu -->
+               <!-- Highlighted "More" Button with Mega-Menu -->
                 <div class="relative group">
                     <button type="button" 
                             :class="activeTab.startsWith('more') ? 'text-[#0b381b] font-bold' : 'hover:text-[#0b381b]'" 
@@ -219,30 +219,59 @@
                         <span class="w-full h-[2.5px] bg-[#0b381b] rounded-full mt-0.5"></span>
                     </button>
 
-                    <div class="absolute right-0 mt-0 w-[340px] bg-white rounded-2xl shadow-2xl border border-slate-200/80 p-6 opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 ease-out z-50">
-                        <div class="flex items-center space-x-2 text-[#0b381b] font-bold text-sm mb-3">
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            <span>Quick Resources</span>
-                        </div>
-                        <div class="space-y-1.5">
-                            <a href="#calendar" @click.prevent="activeTab = 'more-calendar'; window.scrollTo({top: 0, behavior: 'smooth'})" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
-                                <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Academic Calendar</div>
-                                <p class="text-xs text-slate-500 mt-0.5">Important academic dates and schedules</p>
-                            </a>
-                            <a href="#news" @click.prevent="activeTab = 'more-news'; window.scrollTo({top: 0, behavior: 'smooth'})" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
-                                <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">News &amp; Events</div>
-                                <p class="text-xs text-slate-500 mt-0.5">Latest campus announcements and stories</p>
-                            </a>
-                            <a href="#alumni" @click.prevent="activeTab = 'more-alumni'; window.scrollTo({top: 0, behavior: 'smooth'})" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
-                                <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Alumni Network</div>
-                                <p class="text-xs text-slate-500 mt-0.5">Connect with graduates and alumni events</p>
-                            </a>
-                            <a href="#directory" @click.prevent="activeTab = 'more-directory'; window.scrollTo({top: 0, behavior: 'smooth'})" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
-                                <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Contact Directory</div>
-                                <p class="text-xs text-slate-500 mt-0.5">Find office numbers, emails, and locations</p>
-                            </a>
+                    <div class="absolute right-0 mt-0 w-[560px] bg-white rounded-2xl shadow-2xl border border-slate-200/80 p-6 opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 ease-out z-50">
+                        <div class="grid grid-cols-2 gap-8">
+                            <!-- Column 1: Student Resources -->
+                            <div>
+                                <div class="flex items-center space-x-2 text-[#0b381b] font-bold text-sm mb-3">
+                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                                    </svg>
+                                    <span>Student Resources</span>
+                                </div>
+                                <div class="space-y-1.5">
+                                    <a href="#calendar" @click.prevent="activeTab = 'more-calendar'; window.scrollTo({top: 0, behavior: 'smooth'})" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
+                                        <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Academic Calendar</div>
+                                        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Important dates</p>
+                                    </a>
+                                    <a href="#student-guide" @click.prevent="activeTab = 'more-guide'; window.scrollTo({top: 0, behavior: 'smooth'})" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
+                                        <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Student Guide</div>
+                                        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Rules and guidelines</p>
+                                    </a>
+                                    <a href="#guidance-counseling" @click.prevent="activeTab = 'more-guidance'; window.scrollTo({top: 0, behavior: 'smooth'})" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
+                                        <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Guidance and Counseling</div>
+                                        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Counseling and student development</p>
+                                    </a>
+                                    <a href="{{ Route::has('login') ? route('login') : '#portal' }}" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
+                                        <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">NSC-SMS Portal</div>
+                                        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Student &amp; faculty portal</p>
+                                    </a>
+                                    <a href="#sitemap" @click.prevent="activeTab = 'more-sitemap'; window.scrollTo({top: 0, behavior: 'smooth'})" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
+                                        <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Search and Site Map</div>
+                                        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Find what you need</p>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Column 2: Campus Safety -->
+                            <div>
+                                <div class="flex items-center space-x-2 text-[#0b381b] font-bold text-sm mb-3">
+                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                                    </svg>
+                                    <span>Campus Safety</span>
+                                </div>
+                                <div class="space-y-1.5">
+                                    <a href="#emergency-plan" @click.prevent="activeTab = 'more-emergency'; window.scrollTo({top: 0, behavior: 'smooth'})" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
+                                        <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Emergency and Disaster Preparedness Plan</div>
+                                        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Be prepared for emergencies</p>
+                                    </a>
+                                    <a href="#health-protocols" @click.prevent="activeTab = 'more-health'; window.scrollTo({top: 0, behavior: 'smooth'})" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
+                                        <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Health Protocols</div>
+                                        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Health and safety</p>
+                                    </a>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -283,7 +312,7 @@
                 </div>
             </div>
 
-            <!-- Mobile Accordion Item: Admissions -->
+           <!-- Mobile Accordion Item: Admissions -->
             <div>
                 <button type="button" @click="openDropdown = openDropdown === 'admissions' ? null : 'admissions'" class="w-full flex justify-between items-center py-2 text-sm font-medium text-slate-800">
                     <span>Admissions</span>
@@ -292,7 +321,7 @@
                 <div x-show="openDropdown === 'admissions'" class="pl-4 space-y-2 py-2 border-l-2 border-emerald-600/30">
                     <a href="#enrollment" @click.prevent="activeTab = 'admissions-enrollment'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">Enrollment Procedures</a>
                     <a href="#tuition" @click.prevent="activeTab = 'admissions-tuition'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">Tuition &amp; Fees</a>
-                    <a href="#scholarships" @click.prevent="activeTab = 'admissions-scholarships'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">Scholarships</a>
+                    <a href="#scholarships" @click.prevent="activeTab = 'admissions-scholarships'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">Scholarships &amp; Financial Aid</a>
                 </div>
             </div>
 
@@ -330,6 +359,8 @@
                 </button>
                 <div x-show="openDropdown === 'more'" class="pl-4 space-y-2 py-2 border-l-2 border-emerald-600/30">
                     <a href="#calendar" @click.prevent="activeTab = 'more-calendar'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">Academic Calendar</a>
+                    <a href="#health-protocols" @click.prevent="activeTab = 'more-health'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">Health Protocols</a>
+                    <a href="#guidance-counseling" @click.prevent="activeTab = 'more-guidance'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">Guidance and Counseling</a>
                     <a href="#news" @click.prevent="activeTab = 'more-news'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">News &amp; Events</a>
                     <a href="#alumni" @click.prevent="activeTab = 'more-alumni'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">Alumni Network</a>
                     <a href="#directory" @click.prevent="activeTab = 'more-directory'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">Contact Directory</a>

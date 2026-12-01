@@ -20,9 +20,11 @@
             @endforeach
         </div>
     @else
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 sm:p-8">
-            <h2 class="text-xl font-bold text-slate-900">News content</h2>
-            <p class="text-sm text-slate-600 mt-2">Add news and events content here.</p>
-        </div>
+        <x-under-development
+            badge="More"
+            title="News & Events"
+            subtitle="Campus announcements, events, and stories will be published here soon."
+            :show-banner="false"
+        />
     @endif
 </div>
