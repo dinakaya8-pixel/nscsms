@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Accreditation;
+use App\Models\BasicEducationLevel;
 use App\Models\NewsItem;
 use App\Models\Program;
+use App\Models\SeniorHighTrack;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -16,6 +18,8 @@ class AdminTestController extends Controller
     {
         return view('admin-test', [
             'programs' => Program::latest()->get(),
+            'basicEducationLevels' => BasicEducationLevel::query()->orderBy('stage')->orderBy('sort_order')->orderBy('id')->get(),
+            'seniorHighTracks' => SeniorHighTrack::query()->orderBy('category')->orderBy('sort_order')->orderBy('id')->get(),
             'newsItems' => NewsItem::latest()->get(),
             'accreditations' => Accreditation::query()->orderBy('sort_order')->orderBy('id')->get(),
         ]);

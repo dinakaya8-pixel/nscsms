@@ -4,7 +4,11 @@ namespace Tests\Feature\Http\Controllers;
 
 use App\Models\AcademicCalendarEvent;
 use App\Models\Accreditation;
+use App\Models\BasicEducationLevel;
+use App\Models\EmergencyContact;
+use App\Models\EmergencyProcedure;
 use App\Models\Program;
+use App\Models\SeniorHighTrack;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -28,6 +32,54 @@ class HomeControllerTest extends TestCase
             ->assertOk()
             ->assertSee("activeTab === 'about-accreditations'", false)
             ->assertSee('Quality Assurance');
+    }
+
+    public function test_landing_page_selects_the_visible_osas_section_from_student_life_navigation(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee("activeTab = 'studentLife-osas'", false)
+            ->assertSee("x-show=\"activeTab === 'studentLife-osas'\"", false)
+            ->assertSee('Office of Student Affairs and Services');
+    }
+
+    public function test_landing_page_separates_basic_education_college_and_unit_earner_programs(): void
+    {
+        BasicEducationLevel::create([
+            'stage' => 'early_childhood',
+            'name' => 'Nursery',
+            'sort_order' => 0,
+        ]);
+        BasicEducationLevel::create([
+            'stage' => 'senior_high',
+            'name' => 'Senior High School Year 1',
+            'sort_order' => 0,
+        ]);
+        SeniorHighTrack::create([
+            'category' => 'academic',
+            'name' => 'Science, Technology, Engineering, Mathematics (STEM)',
+            'sort_order' => 0,
+        ]);
+        SeniorHighTrack::create([
+            'category' => 'technical_vocational',
+            'name' => 'Agriculture',
+            'sort_order' => 0,
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Basic Education')
+            ->assertSee('Nursery')
+            ->assertSee('Senior High School Year 1')
+            ->assertSee('Academic Track')
+            ->assertSee('Technical Vocational Track')
+            ->assertSee('Science, Technology, Engineering, Mathematics (STEM)')
+            ->assertSee('Agriculture')
+            ->assertSee('College Degree Programs')
+            ->assertSee('Unit Earner Programs')
+            ->assertSee("activeTab = 'academics-basic-education'", false)
+            ->assertViewHas('basicEducationLevels', fn (EloquentCollection $levels): bool => $levels->count() === 2)
+            ->assertViewHas('seniorHighTracks', fn (EloquentCollection $tracks): bool => $tracks->count() === 2);
     }
 
     public function test_landing_page_separates_ptcp_from_baccalaureate_programs(): void
@@ -59,7 +111,7 @@ class HomeControllerTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('Baccalaureate Programs')
+            ->assertSee('College Degree Programs')
             ->assertSee('Unit Earner Program')
             ->assertDontSee('/admin-test/programs', false)
             ->assertViewHas('unitEarnerPrograms', function (EloquentCollection $programs) use ($expectedUnitEarnerIds): bool {
@@ -79,7 +131,7 @@ class HomeControllerTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('No baccalaureate programs are currently available.')
+            ->assertSee('No college degree programs are currently available.')
             ->assertSee('The PTCP program is not currently listed.')
             ->assertViewHas('unitEarnerPrograms', fn (EloquentCollection $programs): bool => $programs->isEmpty());
     }
@@ -127,5 +179,33 @@ class HomeControllerTest extends TestCase
             ->assertSee('Group Guidance and Enrichment Program')
             ->assertSee('Student Inventory')
             ->assertSee('Research and Information');
+    }
+
+    public function test_landing_page_displays_emergency_information_without_management_controls(): void
+    {
+        EmergencyContact::create([
+            'group_type' => 'team',
+            'name' => 'Test Emergency Coordinator',
+            'role_or_note' => 'Campus responder',
+            'phone' => '555-0182',
+            'sort_order' => 1,
+        ]);
+        EmergencyProcedure::create([
+            'title' => 'Test Fire Procedure',
+            'subtitle' => 'Test exit guidance',
+            'icon' => 'fire',
+            'steps' => [['text' => 'Use the east exit']],
+            'sort_order' => 1,
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Test Emergency Coordinator')
+            ->assertSee('555-0182')
+            ->assertSee('Test Fire Procedure')
+            ->assertSee('Use the east exit')
+            ->assertSee('x-data="emergencyContactsDirectory(JSON.parse(', false)
+            ->assertSee('x-data="emergencyProceduresWidget(JSON.parse(', false)
+            ->assertDontSee(route('emergency-contacts.store'), false);
     }
 }

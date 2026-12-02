@@ -3,8 +3,12 @@
 namespace Tests\Feature\Http\Controllers;
 
 use App\Models\Accreditation;
+use App\Models\BasicEducationLevel;
+use App\Models\EmergencyContact;
+use App\Models\EmergencyProcedure;
 use App\Models\NewsItem;
 use App\Models\Program;
+use App\Models\SeniorHighTrack;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -38,6 +42,28 @@ class AdminTestControllerTest extends TestCase
             ->assertSee('Campus Update');
     }
 
+    public function test_admin_dashboard_renders_basic_education_levels_and_senior_high_tracks_for_management(): void
+    {
+        BasicEducationLevel::create([
+            'stage' => 'early_childhood',
+            'name' => 'Nursery',
+            'sort_order' => 0,
+        ]);
+        SeniorHighTrack::create([
+            'category' => 'academic',
+            'name' => 'STEM',
+            'sort_order' => 0,
+        ]);
+
+        $this->get(route('admin.test'))
+            ->assertOk()
+            ->assertSee('Manage Basic Education')
+            ->assertSee('Nursery')
+            ->assertSee('STEM')
+            ->assertSee(route('admin.basic-education-levels.store'), false)
+            ->assertSee(route('admin.senior-high-tracks.store'), false);
+    }
+
     public function test_admin_dashboard_renders_board_member_form_with_alpine_and_store_action(): void
     {
         $this->get(route('admin.test'))
@@ -61,6 +87,33 @@ class AdminTestControllerTest extends TestCase
             ->assertOk()
             ->assertSee('Quality Assurance')
             ->assertSee('action="'.route('accreditations.store').'"', false);
+    }
+
+    public function test_admin_dashboard_renders_emergency_contact_crud_controls(): void
+    {
+        $contact = EmergencyContact::create([
+            'group_type' => 'team',
+            'name' => 'Test Emergency Coordinator',
+            'role_or_note' => 'Campus responder',
+            'phone' => '555-0182',
+            'sort_order' => 1,
+        ]);
+        $procedure = EmergencyProcedure::create([
+            'title' => 'Test Fire Procedure',
+            'subtitle' => 'Test exit guidance',
+            'icon' => 'fire',
+            'steps' => [['text' => 'Use the east exit']],
+            'sort_order' => 1,
+        ]);
+
+        $this->get(route('admin.test'))
+            ->assertOk()
+            ->assertSee('Test Emergency Coordinator')
+            ->assertSee(route('emergency-contacts.store'), false)
+            ->assertSee(route('emergency-contacts.destroy', $contact), false)
+            ->assertSee('Test Fire Procedure')
+            ->assertSee(route('emergency-procedures.store'), false)
+            ->assertSee(route('emergency-procedures.destroy', $procedure), false);
     }
 
     public function test_valid_program_submission_creates_record_and_stores_image(): void

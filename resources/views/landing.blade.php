@@ -24,12 +24,14 @@
         @include('landing.admissions.scholarships')
         @include('landing.academics.landing')
         @include('landing.student-life.landing')
+        @include('landing.student-life.osas')
         @include('landing.more.calendar')
         @include('landing.more.news')
         @include('landing.more.alumni')
         @include('landing.more.directory')
         @include('landing.more.health')
         @include('landing.more.guidance')
+        @include('landing.more.emergency')
         @include('landing.more.under-development')
     </main>
 

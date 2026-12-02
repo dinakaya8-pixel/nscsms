@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Accreditation;
+use App\Models\BasicEducationLevel;
 use App\Models\NewsItem;
 use App\Models\Program;
+use App\Models\SeniorHighTrack;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -12,6 +14,14 @@ class HomeController extends Controller
     public function index(): View
     {
         $programs = Program::query()->get();
+        $basicEducationLevels = BasicEducationLevel::query()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+        $seniorHighTracks = SeniorHighTrack::query()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
         $isUnitEarnerProgram = static function (Program $program): bool {
             return mb_strtolower(trim($program->code)) === 'ptcp'
                 || str_contains(mb_strtolower($program->title), 'ptcp');
@@ -21,6 +31,8 @@ class HomeController extends Controller
             'programs' => $programs,
             'baccalaureatePrograms' => $programs->reject($isUnitEarnerProgram),
             'unitEarnerPrograms' => $programs->filter($isUnitEarnerProgram),
+            'basicEducationLevels' => $basicEducationLevels,
+            'seniorHighTracks' => $seniorHighTracks,
             'featuredNews' => NewsItem::where('is_featured', true)->latest()->first(),
             'newsList' => NewsItem::where('is_featured', false)->latest()->take(3)->get(),
             'accreditations' => Accreditation::query()->orderBy('sort_order')->orderBy('id')->get(),

@@ -77,7 +77,7 @@
                         Cancel Edit
                     </button>
                 </div>
-                <p class="text-xs text-slate-500 mb-5">Create or adjust a sliding card in the Programs Offered section.</p>
+                <p class="text-xs text-slate-500 mb-5">Manage College degree and unit-earner cards shown in their separate landing-page sections.</p>
 
                 <form :action="actionUrl" method="POST" enctype="multipart/form-data" class="space-y-4">
                     @csrf
@@ -108,7 +108,7 @@
 
             <!-- List -->
             <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
-                <h2 class="text-xl font-bold text-slate-900 mb-4">Current Programs ({{ $programs->count() }})</h2>
+                <h2 class="text-xl font-bold text-slate-900 mb-4">College and Unit-Earner Programs ({{ $programs->count() }})</h2>
                 <div class="space-y-3">
                     @forelse($programs as $program)
                         <div class="flex items-center justify-between p-3 border border-slate-200 rounded-xl hover:bg-slate-50">
@@ -136,6 +136,193 @@
                     @empty
                         <p class="text-sm text-slate-500 py-4 text-center">No programs found in the database.</p>
                     @endforelse
+                </div>
+            </div>
+        </section>
+
+        <hr class="border-slate-300">
+
+        <section class="space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900">Manage Basic Education</h2>
+                <p class="mt-1 text-sm text-slate-600">Add, edit, reorder, or remove school levels and Senior High School tracks.</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-8 xl:grid-cols-2">
+                <div
+                    x-data="{
+                        editingId: null,
+                        actionUrl: '{{ route('admin.basic-education-levels.store') }}',
+                        stage: 'early_childhood',
+                        name: '',
+                        sortOrder: 0,
+                        startEdit(level) {
+                            this.editingId = level.id;
+                            this.actionUrl = '/admin-test/basic-education-levels/' + level.id;
+                            this.stage = level.stage;
+                            this.name = level.name;
+                            this.sortOrder = level.sort_order;
+                            window.scrollTo({ top: this.$el.offsetTop - 24, behavior: 'smooth' });
+                        },
+                        resetForm() {
+                            this.editingId = null;
+                            this.actionUrl = '{{ route('admin.basic-education-levels.store') }}';
+                            this.stage = 'early_childhood';
+                            this.name = '';
+                            this.sortOrder = 0;
+                        }
+                    }"
+                    class="space-y-6"
+                >
+                    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+                        <div class="mb-1 flex items-center justify-between">
+                            <h3 class="text-lg font-bold text-slate-900" x-text="editingId ? 'Edit School Level' : 'Add School Level'"></h3>
+                            <button type="button" x-show="editingId" @click="resetForm()" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Cancel Edit</button>
+                        </div>
+                        <p class="mb-5 text-xs text-slate-500">The level list is configurable from Nursery through Senior High School.</p>
+
+                        <form :action="actionUrl" method="POST" class="space-y-4">
+                            @csrf
+                            <template x-if="editingId">
+                                <input type="hidden" name="_method" value="PUT">
+                            </template>
+                            <div>
+                                <label for="basic-education-stage" class="mb-1 block text-xs font-semibold text-slate-700">School Stage</label>
+                                <select id="basic-education-stage" name="stage" x-model="stage" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                                    @foreach(\App\Models\BasicEducationLevel::STAGES as $stageValue => $stageLabel)
+                                        <option value="{{ $stageValue }}">{{ $stageLabel }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label for="basic-education-name" class="mb-1 block text-xs font-semibold text-slate-700">Level Name</label>
+                                <input id="basic-education-name" type="text" name="name" x-model="name" maxlength="100" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                            </div>
+                            <div>
+                                <label for="basic-education-sort-order" class="mb-1 block text-xs font-semibold text-slate-700">Display Order</label>
+                                <input id="basic-education-sort-order" type="number" name="sort_order" x-model.number="sortOrder" min="0" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                            </div>
+                            <button type="submit" class="w-full rounded-lg bg-[#0b381b] py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-900">
+                                <span x-text="editingId ? 'Save Level Changes' : '+ Add School Level'"></span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+                        <h3 class="mb-4 text-lg font-bold text-slate-900">School Levels ({{ $basicEducationLevels->count() }})</h3>
+                        <div class="space-y-5">
+                            @foreach(\App\Models\BasicEducationLevel::STAGES as $stageValue => $stageLabel)
+                                <div class="space-y-2">
+                                    <h4 class="text-xs font-bold uppercase tracking-wide text-slate-500">{{ $stageLabel }}</h4>
+                                    @forelse($basicEducationLevels->where('stage', $stageValue) as $basicEducationLevel)
+                                        <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3">
+                                            <div class="min-w-0">
+                                                <p class="text-sm font-semibold text-slate-900">{{ $basicEducationLevel->name }}</p>
+                                                <p class="text-xs text-slate-500">Order {{ $basicEducationLevel->sort_order }}</p>
+                                            </div>
+                                            <div class="flex shrink-0 items-center gap-2">
+                                                <button type="button" @click='startEdit(@json($basicEducationLevel))' class="rounded-lg px-3 py-1.5 text-xs font-semibold text-[#0b381b] hover:bg-emerald-50">Edit</button>
+                                                <form action="{{ route('admin.basic-education-levels.destroy', $basicEducationLevel) }}" method="POST" onsubmit="return confirm('Delete this school level?');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Delete</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    @empty
+                                        <p class="rounded-xl border border-dashed border-slate-200 p-3 text-xs text-slate-500">No levels in this stage yet.</p>
+                                    @endforelse
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    x-data="{
+                        editingId: null,
+                        actionUrl: '{{ route('admin.senior-high-tracks.store') }}',
+                        category: 'academic',
+                        name: '',
+                        sortOrder: 0,
+                        startEdit(track) {
+                            this.editingId = track.id;
+                            this.actionUrl = '/admin-test/senior-high-tracks/' + track.id;
+                            this.category = track.category;
+                            this.name = track.name;
+                            this.sortOrder = track.sort_order;
+                            window.scrollTo({ top: this.$el.offsetTop - 24, behavior: 'smooth' });
+                        },
+                        resetForm() {
+                            this.editingId = null;
+                            this.actionUrl = '{{ route('admin.senior-high-tracks.store') }}';
+                            this.category = 'academic';
+                            this.name = '';
+                            this.sortOrder = 0;
+                        }
+                    }"
+                    class="space-y-6"
+                >
+                    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+                        <div class="mb-1 flex items-center justify-between">
+                            <h3 class="text-lg font-bold text-slate-900" x-text="editingId ? 'Edit Senior High Track' : 'Add Senior High Track'"></h3>
+                            <button type="button" x-show="editingId" @click="resetForm()" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Cancel Edit</button>
+                        </div>
+                        <p class="mb-5 text-xs text-slate-500">Manage Academic and Technical Vocational tracks and strands displayed under Senior High School.</p>
+
+                        <form :action="actionUrl" method="POST" class="space-y-4">
+                            @csrf
+                            <template x-if="editingId">
+                                <input type="hidden" name="_method" value="PUT">
+                            </template>
+                            <div>
+                                <label for="senior-high-category" class="mb-1 block text-xs font-semibold text-slate-700">Track Category</label>
+                                <select id="senior-high-category" name="category" x-model="category" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                                    @foreach(\App\Models\SeniorHighTrack::CATEGORIES as $categoryValue => $categoryLabel)
+                                        <option value="{{ $categoryValue }}">{{ $categoryLabel }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label for="senior-high-track-name" class="mb-1 block text-xs font-semibold text-slate-700">Track or Strand Name</label>
+                                <input id="senior-high-track-name" type="text" name="name" x-model="name" maxlength="150" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                            </div>
+                            <div>
+                                <label for="senior-high-track-sort-order" class="mb-1 block text-xs font-semibold text-slate-700">Display Order</label>
+                                <input id="senior-high-track-sort-order" type="number" name="sort_order" x-model.number="sortOrder" min="0" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                            </div>
+                            <button type="submit" class="w-full rounded-lg bg-[#0b381b] py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-900">
+                                <span x-text="editingId ? 'Save Track Changes' : '+ Add Senior High Track'"></span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+                        <h3 class="mb-4 text-lg font-bold text-slate-900">Senior High Tracks ({{ $seniorHighTracks->count() }})</h3>
+                        <div class="space-y-3">
+                            @forelse($seniorHighTracks as $seniorHighTrack)
+                                <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3">
+                                    <div class="min-w-0">
+                                        <span class="text-[10px] font-bold uppercase text-[#0b381b]">
+                                            {{ \App\Models\SeniorHighTrack::CATEGORIES[$seniorHighTrack->category] ?? $seniorHighTrack->category }}
+                                        </span>
+                                        <p class="text-sm font-semibold text-slate-900">{{ $seniorHighTrack->name }}</p>
+                                        <p class="text-xs text-slate-500">Order {{ $seniorHighTrack->sort_order }}</p>
+                                    </div>
+                                    <div class="flex shrink-0 items-center gap-2">
+                                        <button type="button" @click='startEdit(@json($seniorHighTrack))' class="rounded-lg px-3 py-1.5 text-xs font-semibold text-[#0b381b] hover:bg-emerald-50">Edit</button>
+                                        <form action="{{ route('admin.senior-high-tracks.destroy', $seniorHighTrack) }}" method="POST" onsubmit="return confirm('Delete this Senior High track?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Delete</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            @empty
+                                <p class="py-4 text-center text-sm text-slate-500">No Senior High tracks configured yet.</p>
+                            @endforelse
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -1285,6 +1472,763 @@
             </div>
         </section>
 
+        <hr class="border-slate-300">
+
+        <!-- ========================================== -->
+        <!-- MANAGE EMERGENCY & DISASTER CONTACTS       -->
+        <!-- ========================================== -->
+        <section
+            x-data="{
+                editingId: null,
+                actionUrl: '{{ route('emergency-contacts.store') }}',
+                groupType: 'team',
+                name: '',
+                roleOrNote: '',
+                phone: '',
+                sortOrder: 0,
+                startEdit(contact) {
+                    this.editingId = contact.id;
+                    this.actionUrl = '/emergency-contacts/' + contact.id;
+                    this.groupType = contact.group_type ?? 'team';
+                    this.name = contact.name ?? '';
+                    this.roleOrNote = contact.role_or_note ?? '';
+                    this.phone = contact.phone ?? '';
+                    this.sortOrder = contact.sort_order ?? 0;
+                    window.scrollTo({ top: this.$el.offsetTop - 24, behavior: 'smooth' });
+                },
+                resetForm() {
+                    this.editingId = null;
+                    this.actionUrl = '{{ route('emergency-contacts.store') }}';
+                    this.groupType = 'team';
+                    this.name = '';
+                    this.roleOrNote = '';
+                    this.phone = '';
+                    this.sortOrder = 0;
+                }
+            }"
+            class="grid grid-cols-1 lg:grid-cols-12 gap-8"
+        >
+            <!-- Add / Edit Form -->
+            <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-xs border border-slate-200 h-fit">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-xl font-bold text-slate-900" x-text="editingId ? 'Edit Emergency Contact' : 'Add Emergency Contact'"></h2>
+                    <button
+                        type="button"
+                        x-show="editingId"
+                        @click="resetForm()"
+                        class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+                    >
+                        Cancel Edit
+                    </button>
+                </div>
+                <p class="text-xs text-slate-500 mb-5">Manage campus safety team members and external emergency response hotlines.</p>
+
+                <form :action="actionUrl" method="POST" class="space-y-4">
+                    @csrf
+                    <template x-if="editingId">
+                        <input type="hidden" name="_method" value="PUT">
+                    </template>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Group</label>
+                            <select name="group_type" x-model="groupType" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:border-[#0b381b] focus:ring-[#0b381b]">
+                                <option value="team">NSC Emergency Response Team</option>
+                                <option value="office">Disaster &amp; Emergency Offices</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Order</label>
+                            <input type="number" name="sort_order" x-model="sortOrder" min="0" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">
+                            <span x-text="groupType === 'team' ? 'Responder Full Name' : 'Agency / Office Name'"></span>
+                        </label>
+                        <input
+                            type="text"
+                            name="name"
+                            x-model="name"
+                            required
+                            :placeholder="groupType === 'team' ? 'e.g. Juan Dela Cruz' : 'e.g. MDRRMO / Bureau of Fire Protection'"
+                            class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]"
+                        >
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Phone / Hotline Number</label>
+                        <input
+                            type="text"
+                            name="phone"
+                            x-model="phone"
+                            required
+                            placeholder="e.g. 0917-123-4567"
+                            class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]"
+                        >
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Role or Note (Optional)</label>
+                        <input
+                            type="text"
+                            name="role_or_note"
+                            x-model="roleOrNote"
+                            placeholder="e.g. Safety Officer / 24/7 Dispatch"
+                            class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]"
+                        >
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 bg-[#0b381b] text-white text-sm font-semibold rounded-lg hover:bg-emerald-900 transition cursor-pointer">
+                        <span x-text="editingId ? 'Save Contact Changes' : '+ Add Emergency Contact'"></span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Saved Contacts List -->
+            <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-900 mb-4">Emergency Contacts ({{ $emergencyContacts->count() }})</h2>
+                <div class="space-y-3">
+                    @forelse($emergencyContacts as $contact)
+                        <div class="flex items-center justify-between gap-4 p-3 border border-slate-200 rounded-xl hover:bg-slate-50">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full {{ $contact->group_type === 'team' ? 'bg-emerald-100 text-[#0b381b]' : 'bg-amber-300/90 text-slate-900' }}">
+                                        {{ $contact->group_type === 'team' ? 'Response Team' : 'Response Office' }}
+                                    </span>
+                                    <span class="text-[10px] text-slate-400">Order: {{ $contact->sort_order }}</span>
+                                </div>
+                                <h3 class="text-sm font-bold text-slate-900 mt-1 truncate">{{ $contact->name }}</h3>
+                                <p class="text-xs font-semibold text-[#0b381b]">
+                                    {{ $contact->phone }}
+                                    @if($contact->role_or_note)
+                                        <span class="text-slate-400 font-normal">&bull; {{ $contact->role_or_note }}</span>
+                                    @endif
+                                </p>
+                            </div>
+
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button
+                                    type="button"
+                                    @click='startEdit(@json($contact))'
+                                    class="text-xs font-semibold text-[#0b381b] hover:text-emerald-900 px-3 py-1.5 rounded-lg hover:bg-emerald-50 transition cursor-pointer"
+                                >
+                                    Edit
+                                </button>
+                                <form action="{{ route('emergency-contacts.destroy', $contact) }}" method="POST" onsubmit="return confirm('Delete this emergency contact?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-xs font-semibold text-red-600 hover:text-red-800 px-3 py-1.5 rounded-lg hover:bg-red-50 transition cursor-pointer">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @empty
+                        <p class="text-sm text-slate-500 py-4 text-center">No emergency contacts added yet.</p>
+                    @endforelse
+                </div>
+            </div>
+        </section>
+        <hr class="border-slate-300">
+
+        <!-- ========================================== -->
+        <!-- MANAGE EMERGENCY PROCEDURES                -->
+        <!-- ========================================== -->
+        <section
+            x-data="{
+                editingId: null,
+                actionUrl: '{{ route('emergency-procedures.store') }}',
+                title: '',
+                subtitle: '',
+                icon: 'fire',
+                stepsInput: '',
+                sortOrder: 0,
+                formatStepsForTextarea(steps) {
+                    if (!Array.isArray(steps)) return '';
+                    const lines = [];
+                    steps.forEach(step => {
+                        if (typeof step === 'string') {
+                            lines.push(step);
+                        } else {
+                            if (step.text) lines.push(step.text);
+                            if (Array.isArray(step.sub_items)) {
+                                step.sub_items.forEach(sub => lines.push('- ' + sub));
+                            }
+                        }
+                    });
+                    return lines.join('\n');
+                },
+                startEdit(proc) {
+                    this.editingId = proc.id;
+                    this.actionUrl = '/emergency-procedures/' + proc.id;
+                    this.title = proc.title ?? '';
+                    this.subtitle = proc.subtitle ?? '';
+                    this.icon = proc.icon ?? 'alert';
+                    this.stepsInput = this.formatStepsForTextarea(proc.steps);
+                    this.sortOrder = proc.sort_order ?? 0;
+                    window.scrollTo({ top: this.$el.offsetTop - 24, behavior: 'smooth' });
+                },
+                resetForm() {
+                    this.editingId = null;
+                    this.actionUrl = '{{ route('emergency-procedures.store') }}';
+                    this.title = '';
+                    this.subtitle = '';
+                    this.icon = 'fire';
+                    this.stepsInput = '';
+                    this.sortOrder = 0;
+                }
+            }"
+            class="grid grid-cols-1 lg:grid-cols-12 gap-8"
+        >
+            <!-- Add / Edit Form -->
+            <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-xs border border-slate-200 h-fit">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-xl font-bold text-slate-900" x-text="editingId ? 'Edit Emergency Procedure' : 'Add Emergency Procedure'"></h2>
+                    <button
+                        type="button"
+                        x-show="editingId"
+                        @click="resetForm()"
+                        class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+                    >
+                        Cancel Edit
+                    </button>
+                </div>
+                <p class="text-xs text-slate-500 mb-5">Create step-by-step emergency response cards (Fire, Earthquake, Severe Weather, Medical, etc.).</p>
+
+                <form :action="actionUrl" method="POST" class="space-y-4">
+                    @csrf
+                    <template x-if="editingId">
+                        <input type="hidden" name="_method" value="PUT">
+                    </template>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Procedure Title</label>
+                        <input
+                            type="text"
+                            name="title"
+                            x-model="title"
+                            required
+                            placeholder="e.g. Fire, Earthquake, Severe Weather"
+                            class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]"
+                        >
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Subtitle (Optional)</label>
+                        <input
+                            type="text"
+                            name="subtitle"
+                            x-model="subtitle"
+                            placeholder="e.g. Suspicious person, package, activity, or bomb threat"
+                            class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]"
+                        >
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Card Icon</label>
+                            <select name="icon" x-model="icon" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:border-[#0b381b] focus:ring-[#0b381b]">
+                                <option value="fire">Fire</option>
+                                <option value="medical">Medical Emergency</option>
+                                <option value="weather">Severe Weather</option>
+                                <option value="earthquake">Earthquake</option>
+                                <option value="alert">Urgent Situation (Warning)</option>
+                                <option value="shield">Violent Incident (Shield)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Order</label>
+                            <input type="number" name="sort_order" x-model="sortOrder" min="0" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">
+                            Procedure Steps <span class="text-slate-400 font-normal">(1 step per line; start line with <code class="text-slate-600">- </code> for sub-bullets)</span>
+                        </label>
+                        <textarea
+                            name="steps_input"
+                            x-model="stepsInput"
+                            rows="6"
+                            required
+                            placeholder="Call the authorities.&#10;- Bureau of Fire Protection: 0917-000-0000&#10;- Municipal Police Station: 0918-000-0000&#10;State who, what, where, when, why, and how the situation occurred."
+                            class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]"
+                        ></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 bg-[#0b381b] text-white text-sm font-semibold rounded-lg hover:bg-emerald-900 transition cursor-pointer">
+                        <span x-text="editingId ? 'Save Procedure Changes' : '+ Add Emergency Procedure'"></span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Saved Procedures List -->
+            <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-900 mb-4">Emergency Procedures ({{ $emergencyProcedures->count() }})</h2>
+                <div class="space-y-3">
+                    @forelse($emergencyProcedures as $proc)
+                        <div class="flex items-center justify-between gap-4 p-3 border border-slate-200 rounded-xl hover:bg-slate-50">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-[#0b381b]">
+                                        {{ ucfirst($proc->icon) }}
+                                    </span>
+                                    <span class="text-[10px] text-slate-400">
+                                        {{ count($proc->steps ?? []) }} steps &bull; Order: {{ $proc->sort_order }}
+                                    </span>
+                                </div>
+                                <h3 class="text-sm font-bold text-slate-900 mt-1 truncate">{{ $proc->title }}</h3>
+                                @if($proc->subtitle)
+                                    <p class="text-xs text-slate-500 truncate">{{ $proc->subtitle }}</p>
+                                @endif
+                            </div>
+
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button
+                                    type="button"
+                                    @click='startEdit(@json($proc))'
+                                    class="text-xs font-semibold text-[#0b381b] hover:text-emerald-900 px-3 py-1.5 rounded-lg hover:bg-emerald-50 transition cursor-pointer"
+                                >
+                                    Edit
+                                </button>
+                                <form action="{{ route('emergency-procedures.destroy', $proc) }}" method="POST" onsubmit="return confirm('Delete this emergency procedure?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-xs font-semibold text-red-600 hover:text-red-800 px-3 py-1.5 rounded-lg hover:bg-red-50 transition cursor-pointer">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @empty
+                        <p class="text-sm text-slate-500 py-4 text-center">No emergency procedures added yet.</p>
+                    @endforelse
+                </div>
+            </div>
+        </section>
+        <hr class="border-slate-300">
+
+        <!-- ========================================== -->
+        <!-- 1. MANAGE OSAS PROFILE & OFFICE CARD       -->
+        <!-- ========================================== -->
+        <section class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+            <div class="mb-5">
+                <h2 class="text-xl font-bold text-slate-900">Office of Student Affairs and Services (OSAS) Profile</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Edit the OSAS overview, service pills, basic processes, and office contact card.</p>
+            </div>
+
+            @php
+                $osasCurrentServices = is_array($osasProfile?->services)
+                    ? implode("\n", $osasProfile->services)
+                    : '';
+            @endphp
+
+            <form action="{{ route('osas-profile.save') }}" method="POST" class="space-y-5">
+                @csrf
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Eyebrow Label</label>
+                        <input type="text" name="eyebrow" value="{{ old('eyebrow', $osasProfile->eyebrow ?? 'About') }}" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Main Heading</label>
+                        <input type="text" name="heading" value="{{ old('heading', $osasProfile->heading ?? 'Who We Are') }}" required class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Overview Description</label>
+                    <textarea name="description" rows="3" required class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">{{ old('description', $osasProfile->description ?? '') }}</textarea>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Services Section Label</label>
+                        <input type="text" name="services_label" value="{{ old('services_label', $osasProfile->services_label ?? 'Services Offered') }}" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">
+                            Services Offered Pills <span class="text-slate-400 font-normal">(One service per line)</span>
+                        </label>
+                        <textarea name="services_input" rows="4" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">{{ old('services_input', $osasCurrentServices) }}</textarea>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Processes Label</label>
+                        <input type="text" name="processes_label" value="{{ old('processes_label', $osasProfile->processes_label ?? 'Basic Processes') }}" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Basic Processes Line</label>
+                        <input type="text" name="basic_processes" value="{{ old('basic_processes', $osasProfile->basic_processes ?? '') }}" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-200 pt-4">
+                    <h3 class="text-sm font-bold text-slate-900 mb-3">OSAS Office Contact Card</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Card Header Title</label>
+                            <input type="text" name="office_title" value="{{ old('office_title', $osasProfile->office_title ?? 'OSAS Office') }}" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Location</label>
+                            <input type="text" name="location" value="{{ old('location', $osasProfile->location ?? '') }}" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Office Hours</label>
+                            <input type="text" name="office_hours" value="{{ old('office_hours', $osasProfile->office_hours ?? '') }}" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone</label>
+                            <input type="text" name="phone" value="{{ old('phone', $osasProfile->phone ?? '') }}" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+                            <input type="text" name="email" value="{{ old('email', $osasProfile->email ?? '') }}" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Facebook Display Text / Handle</label>
+                            <input type="text" name="facebook_label" value="{{ old('facebook_label', $osasProfile->facebook_label ?? '') }}" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                        <div class="md:col-span-2 lg:col-span-3">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Facebook URL (Optional)</label>
+                            <input type="text" name="facebook_url" value="{{ old('facebook_url', $osasProfile->facebook_url ?? '') }}" placeholder="https://facebook.com/nscosas" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit" class="px-6 py-2.5 bg-[#0b381b] text-white text-sm font-semibold rounded-lg hover:bg-emerald-900 transition cursor-pointer">
+                        Save OSAS Profile
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <hr class="border-slate-300">
+
+        <!-- ========================================== -->
+        <!-- 2. MANAGE OSAS STUDENT ORGANIZATIONS       -->
+        <!-- ========================================== -->
+        <section
+            x-data="{
+                editingId: null,
+                actionUrl: '{{ route('osas-organizations.store') }}',
+                name: '',
+                specialization: '',
+                facultyAdviser: '',
+                presidentHead: '',
+                sortOrder: 0,
+                startEdit(org) {
+                    this.editingId = org.id;
+                    this.actionUrl = '/osas-organizations/' + org.id;
+                    this.name = org.name ?? '';
+                    this.specialization = org.specialization ?? '';
+                    this.facultyAdviser = org.faculty_adviser ?? '';
+                    this.presidentHead = org.president_head ?? '';
+                    this.sortOrder = org.sort_order ?? 0;
+                    window.scrollTo({ top: this.$el.offsetTop - 24, behavior: 'smooth' });
+                },
+                resetForm() {
+                    this.editingId = null;
+                    this.actionUrl = '{{ route('osas-organizations.store') }}';
+                    this.name = '';
+                    this.specialization = '';
+                    this.facultyAdviser = '';
+                    this.presidentHead = '';
+                    this.sortOrder = 0;
+                }
+            }"
+            class="grid grid-cols-1 lg:grid-cols-12 gap-8"
+        >
+            <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-xs border border-slate-200 h-fit">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-xl font-bold text-slate-900" x-text="editingId ? 'Edit Student Organization' : 'Add Student Organization'"></h2>
+                    <button type="button" x-show="editingId" @click="resetForm()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
+                        Cancel Edit
+                    </button>
+                </div>
+                <p class="text-xs text-slate-500 mb-5">Manage accredited student organizations, councils, and officers.</p>
+
+                <form :action="actionUrl" method="POST" class="space-y-4">
+                    @csrf
+                    <template x-if="editingId">
+                        <input type="hidden" name="_method" value="PUT">
+                    </template>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Organization Name</label>
+                        <input type="text" name="name" x-model="name" required placeholder="e.g. Student Council of Leaders (SCL)" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Specialization</label>
+                            <input type="text" name="specialization" x-model="specialization" required placeholder="e.g. Student Government — General" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Order</label>
+                            <input type="number" name="sort_order" x-model="sortOrder" min="0" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Faculty Adviser (Optional)</label>
+                        <input type="text" name="faculty_adviser" x-model="facultyAdviser" placeholder="e.g. Juan Dela Cruz" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">President / Head (Optional)</label>
+                        <input type="text" name="president_head" x-model="presidentHead" placeholder="e.g. Maria Santos" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 bg-[#0b381b] text-white text-sm font-semibold rounded-lg hover:bg-emerald-900 transition cursor-pointer">
+                        <span x-text="editingId ? 'Save Organization Changes' : '+ Add Student Organization'"></span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-900 mb-4">Accredited Organizations ({{ $osasOrganizations->count() }})</h2>
+                <div class="space-y-3">
+                    @forelse($osasOrganizations as $org)
+                        <div class="flex items-center justify-between gap-4 p-3 border border-slate-200 rounded-xl hover:bg-slate-50">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-[#0b381b]">{{ $org->specialization }}</span>
+                                    <span class="text-[10px] text-slate-400">Order: {{ $org->sort_order }}</span>
+                                </div>
+                                <h3 class="text-sm font-bold text-slate-900 mt-1 truncate">{{ $org->name }}</h3>
+                                <p class="text-xs text-slate-500 truncate">
+                                    Adviser: {{ $org->faculty_adviser ?: '—' }} &bull; Head: {{ $org->president_head ?: '—' }}
+                                </p>
+                            </div>
+
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" @click='startEdit(@json($org))' class="text-xs font-semibold text-[#0b381b] hover:text-emerald-900 px-3 py-1.5 rounded-lg hover:bg-emerald-50 transition cursor-pointer">
+                                    Edit
+                                </button>
+                                <form action="{{ route('osas-organizations.destroy', $org) }}" method="POST" onsubmit="return confirm('Delete this organization?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-xs font-semibold text-red-600 hover:text-red-800 px-3 py-1.5 rounded-lg hover:bg-red-50 transition cursor-pointer">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @empty
+                        <p class="text-sm text-slate-500 py-4 text-center">No student organizations added yet.</p>
+                    @endforelse
+                </div>
+            </div>
+        </section>
+
+        <hr class="border-slate-300">
+
+        <!-- ========================================== -->
+        <!-- 3. MANAGE OSAS PROGRAM & SERVICE CARDS     -->
+        <!-- ========================================== -->
+        <section
+            x-data="{
+                editingId: null,
+                actionUrl: '{{ route('osas-service-cards.store') }}',
+                title: '',
+                subtitle: '',
+                summary: '',
+                icon: 'users',
+                showInOverview: true,
+                showInDetails: true,
+                detailDescription: '',
+                locationNote: '',
+                scheduleNote: '',
+                contactEmail: '',
+                contactPhone: '',
+                itemsHeading: 'Services',
+                itemsInput: '',
+                sortOrder: 0,
+                startEdit(card) {
+                    this.editingId = card.id;
+                    this.actionUrl = '/osas-service-cards/' + card.id;
+                    this.title = card.title ?? '';
+                    this.subtitle = card.subtitle ?? '';
+                    this.summary = card.summary ?? '';
+                    this.icon = card.icon ?? 'users';
+                    this.showInOverview = Boolean(card.show_in_overview);
+                    this.showInDetails = Boolean(card.show_in_details);
+                    this.detailDescription = card.detail_description ?? '';
+                    this.locationNote = card.location_note ?? '';
+                    this.scheduleNote = card.schedule_note ?? '';
+                    this.contactEmail = card.contact_email ?? '';
+                    this.contactPhone = card.contact_phone ?? '';
+                    this.itemsHeading = card.items_heading ?? 'Services';
+                    this.itemsInput = Array.isArray(card.items_list) ? card.items_list.join('\n') : '';
+                    this.sortOrder = card.sort_order ?? 0;
+                    window.scrollTo({ top: this.$el.offsetTop - 24, behavior: 'smooth' });
+                },
+                resetForm() {
+                    this.editingId = null;
+                    this.actionUrl = '{{ route('osas-service-cards.store') }}';
+                    this.title = '';
+                    this.subtitle = '';
+                    this.summary = '';
+                    this.icon = 'users';
+                    this.showInOverview = true;
+                    this.showInDetails = true;
+                    this.detailDescription = '';
+                    this.locationNote = '';
+                    this.scheduleNote = '';
+                    this.contactEmail = '';
+                    this.contactPhone = '';
+                    this.itemsHeading = 'Services';
+                    this.itemsInput = '';
+                    this.sortOrder = 0;
+                }
+            }"
+            class="grid grid-cols-1 lg:grid-cols-12 gap-8"
+        >
+            <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-xs border border-slate-200 h-fit">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-xl font-bold text-slate-900" x-text="editingId ? 'Edit OSAS Program Card' : 'Add OSAS Program Card'"></h2>
+                    <button type="button" x-show="editingId" @click="resetForm()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
+                        Cancel Edit
+                    </button>
+                </div>
+                <p class="text-xs text-slate-500 mb-5">Configure cards for "What We Offer" and the detailed service cards below.</p>
+
+                <form :action="actionUrl" method="POST" class="space-y-4">
+                    @csrf
+                    <template x-if="editingId">
+                        <input type="hidden" name="_method" value="PUT">
+                    </template>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Card Title</label>
+                        <input type="text" name="title" x-model="title" required placeholder="e.g. Sports Development" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Subtitle (Detailed Card)</label>
+                        <input type="text" name="subtitle" x-model="subtitle" placeholder="e.g. On-campus & off-campus sports programs" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Short Summary ("What We Offer")</label>
+                        <textarea name="summary" x-model="summary" rows="2" required class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Icon</label>
+                            <select name="icon" x-model="icon" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:border-[#0b381b] focus:ring-[#0b381b]">
+                                <option value="users">Organizations (People)</option>
+                                <option value="trophy">Sports (Trophy)</option>
+                                <option value="heart">Guidance (Heart)</option>
+                                <option value="briefcase">Career (Briefcase)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Order</label>
+                            <input type="number" name="sort_order" x-model="sortOrder" min="0" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-5 pt-1">
+                        <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" name="show_in_overview" value="1" x-model="showInOverview" class="rounded border-slate-300 text-[#0b381b] focus:ring-[#0b381b]">
+                            <span>Show in "What We Offer"</span>
+                        </label>
+                        <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" name="show_in_details" value="1" x-model="showInDetails" class="rounded border-slate-300 text-[#0b381b] focus:ring-[#0b381b]">
+                            <span>Show in Detailed Cards</span>
+                        </label>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Detailed Description (Optional)</label>
+                        <textarea name="detail_description" x-model="detailDescription" rows="2" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Location Note (Optional)</label>
+                            <input type="text" name="location_note" x-model="locationNote" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Schedule Note (Optional)</label>
+                            <input type="text" name="schedule_note" x-model="scheduleNote" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Email (Optional)</label>
+                            <input type="text" name="contact_email" x-model="contactEmail" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone (Optional)</label>
+                            <input type="text" name="contact_phone" x-model="contactPhone" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">List Heading</label>
+                            <input type="text" name="items_heading" x-model="itemsHeading" placeholder="e.g. Common Sports" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Bullet Items <span class="text-slate-400 font-normal">(1 per line)</span></label>
+                            <textarea name="items_input" x-model="itemsInput" rows="3" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]"></textarea>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 bg-[#0b381b] text-white text-sm font-semibold rounded-lg hover:bg-emerald-900 transition cursor-pointer">
+                        <span x-text="editingId ? 'Save Card Changes' : '+ Add OSAS Program Card'"></span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-900 mb-4">OSAS Program Cards ({{ $osasServiceCards->count() }})</h2>
+                <div class="space-y-3">
+                    @forelse($osasServiceCards as $card)
+                        <div class="flex items-center justify-between gap-4 p-3 border border-slate-200 rounded-xl hover:bg-slate-50">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-[#0b381b]">{{ ucfirst($card->icon) }}</span>
+                                    @if($card->show_in_overview)
+                                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-200/80 text-slate-800">Overview</span>
+                                    @endif
+                                    @if($card->show_in_details)
+                                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Detail Card</span>
+                                    @endif
+                                    <span class="text-[10px] text-slate-400">Order: {{ $card->sort_order }}</span>
+                                </div>
+                                <h3 class="text-sm font-bold text-slate-900 mt-1 truncate">{{ $card->title }}</h3>
+                                <p class="text-xs text-slate-500 truncate">{{ $card->summary }}</p>
+                            </div>
+
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" @click='startEdit(@json($card))' class="text-xs font-semibold text-[#0b381b] hover:text-emerald-900 px-3 py-1.5 rounded-lg hover:bg-emerald-50 transition cursor-pointer">
+                                    Edit
+                                </button>
+                                <form action="{{ route('osas-service-cards.destroy', $card) }}" method="POST" onsubmit="return confirm('Delete this program card?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-xs font-semibold text-red-600 hover:text-red-800 px-3 py-1.5 rounded-lg hover:bg-red-50 transition cursor-pointer">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @empty
+                        <p class="text-sm text-slate-500 py-4 text-center">No OSAS program cards added yet.</p>
+                    @endforelse
+                </div>
+            </div>
+        </section>
     </main>
 </body>
 </html>

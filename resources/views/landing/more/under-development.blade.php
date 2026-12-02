@@ -14,10 +14,3 @@
     />
 </div>
 
-<div x-show="activeTab === 'more-emergency'" x-cloak x-transition.opacity.duration.300ms>
-    <x-under-development
-        badge="More"
-        title="Emergency and Disaster Preparedness Plan"
-        subtitle="Emergency procedures and disaster preparedness guidance will be available here soon."
-    />
-</div>

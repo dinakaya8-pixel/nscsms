@@ -167,57 +167,88 @@
                 </div>
             </section>
 
-            <!-- Programs Offered Section (DYNAMIC DATABASE LOOP) -->
-            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16" x-data="{ 
-                scrollLeft() { this.$refs.slider.scrollBy({ left: -340, behavior: 'smooth' }); },
-                scrollRight() { this.$refs.slider.scrollBy({ left: 340, behavior: 'smooth' }); }
-            }">
-                <div class="flex flex-col md:flex-row md:items-end justify-between mb-8">
-                    <div>
-                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-[#0b381b] mb-3">
-                            <span class="w-1.5 h-1.5 mr-1.5 bg-[#0b381b] rounded-full"></span>
-                            Academic Excellence
-                        </span>
-                        <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                            Programs Offered
-                        </h2>
-                        <p class="text-sm sm:text-base text-slate-600 mt-2 max-w-xl">
-                            Discover our academic programs designed to prepare students for meaningful careers and lifelong learning.
-                        </p>
-                    </div>
-
-                    <div class="flex items-center space-x-4 mt-4 md:mt-0">
-                        <a href="#programs" @click.prevent="activeTab = 'academics-programs'; window.scrollTo({top: 0, behavior: 'smooth'})" class="hidden sm:inline-flex items-center text-sm font-semibold text-[#0b381b] hover:text-emerald-800 transition mr-2">
-                            Explore All Programs <span class="ml-1.5">&rarr;</span>
-                        </a>
-                        <div class="flex space-x-2">
-                            <button @click="scrollLeft()" class="w-10 h-10 rounded-full border border-slate-300 flex items-center justify-center bg-white hover:bg-slate-100 text-slate-700 transition shadow-xs focus:outline-hidden">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                            </button>
-                            <button @click="scrollRight()" class="w-10 h-10 rounded-full border border-slate-300 flex items-center justify-center bg-white hover:bg-slate-100 text-slate-700 transition shadow-xs focus:outline-hidden">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                            </button>
-                        </div>
-                    </div>
+            <!-- Programs Offered Section -->
+            <section class="max-w-7xl mx-auto space-y-12 px-4 py-16 sm:px-6 lg:px-8">
+                <div>
+                    <span class="mb-3 inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-[#0b381b]">
+                        <span class="mr-1.5 h-1.5 w-1.5 rounded-full bg-[#0b381b]"></span>
+                        Academic Excellence
+                    </span>
+                    <h2 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Programs Offered</h2>
+                    <p class="mt-2 max-w-xl text-sm text-slate-600 sm:text-base">
+                        Explore Basic Education, College degree programs, and unit-earner offerings.
+                    </p>
                 </div>
 
-                <!-- Horizontal Scrollable Container Loop (Added py-4 so hover shadow/scale isn't clipped) -->
-                <div x-ref="slider" class="flex gap-6 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory py-4 px-1">
-                    @foreach($programs as $program)
-                    <div class="program-card shrink-0 w-[85%] sm:w-[320px] lg:w-[350px] snap-start relative h-[420px] rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl hover:shadow-emerald-950/30 transition-all duration-300 ease-out hover:scale-[1.03] hover:-translate-y-1 group flex flex-col justify-end p-6 bg-slate-900">
-                        <img src="{{ asset($program->image_path) }}" alt="{{ $program->code }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-70">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
-                        <div class="relative z-10">
-                            <span class="inline-block px-2.5 py-1 mb-3 text-[10px] font-bold tracking-wider text-white uppercase bg-black/40 backdrop-blur-md rounded-md border border-white/20">
-                                {{ $program->code }}
-                            </span>
-                            <h3 class="text-xl font-bold text-white mb-2 leading-snug">{{ $program->title }}</h3>
-                            <p class="text-xs text-slate-200 mb-4 line-clamp-3">{{ $program->description }}</p>
-                            <a href="#programs" @click.prevent="activeTab = 'academics-programs'; window.scrollTo({top: 0, behavior: 'smooth'})" class="inline-flex items-center text-xs font-semibold text-amber-300 hover:text-white transition">
-                                Explore Program &rarr;
-                            </a>
-                        </div>
+                <div class="space-y-5">
+                    <div>
+                        <h3 class="text-2xl font-bold text-slate-900">Basic Education</h3>
+                        <p class="mt-1 text-sm text-slate-600">From Nursery and Kinder through Elementary, Junior High, and Senior High School.</p>
                     </div>
+                    @include('landing.academics.basic-education-grid')
+                </div>
+
+                <div class="space-y-10">
+                    @foreach([
+                        [
+                            'title' => 'College Degree Programs',
+                            'tab' => 'academics-programs',
+                            'programs' => $baccalaureatePrograms,
+                            'emptyMessage' => 'No college degree programs are currently available.',
+                        ],
+                        [
+                            'title' => 'Unit Earner Programs',
+                            'tab' => 'academics-unit-earner',
+                            'programs' => $unitEarnerPrograms,
+                            'emptyMessage' => 'No unit-earner programs are currently available.',
+                        ],
+                    ] as $programGroup)
+                        <div
+                            x-data="{
+                                scrollLeft() { this.$refs.slider.scrollBy({ left: -340, behavior: 'smooth' }); },
+                                scrollRight() { this.$refs.slider.scrollBy({ left: 340, behavior: 'smooth' }); }
+                            }"
+                        >
+                            <div class="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                                <h3 class="text-2xl font-bold text-slate-900">{{ $programGroup['title'] }}</h3>
+                                <div class="flex items-center gap-3">
+                                    <a href="#programs" @click.prevent="activeTab = '{{ $programGroup['tab'] }}'; window.scrollTo({top: 0, behavior: 'smooth'})" class="text-sm font-semibold text-[#0b381b] hover:text-emerald-800">
+                                        Explore all <span aria-hidden="true">&rarr;</span>
+                                    </a>
+                                    <div class="flex gap-2">
+                                        <button type="button" @click="scrollLeft()" aria-label="Scroll programs left" class="flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100">
+                                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                                        </button>
+                                        <button type="button" @click="scrollRight()" aria-label="Scroll programs right" class="flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100">
+                                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div x-ref="slider" class="flex snap-x snap-mandatory gap-6 overflow-x-auto px-1 py-4 scroll-smooth no-scrollbar">
+                                @forelse($programGroup['programs'] as $program)
+                                    <article class="program-card group relative flex h-[420px] w-[85%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-2xl bg-slate-900 p-6 shadow-lg transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-[1.03] hover:shadow-2xl hover:shadow-emerald-950/30 sm:w-[320px] lg:w-[350px]">
+                                        <img src="{{ asset($program->image_path) }}" alt="{{ $program->code }}" class="absolute inset-0 h-full w-full object-cover opacity-70 transition duration-500 group-hover:scale-105">
+                                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
+                                        <div class="relative z-10">
+                                            <span class="mb-3 inline-block rounded-md border border-white/20 bg-black/40 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
+                                                {{ $program->code }}
+                                            </span>
+                                            <h4 class="mb-2 text-xl font-bold leading-snug text-white">{{ $program->title }}</h4>
+                                            <p class="mb-4 line-clamp-3 text-xs text-slate-200">{{ $program->description }}</p>
+                                            <a href="#programs" @click.prevent="activeTab = '{{ $programGroup['tab'] }}'; window.scrollTo({top: 0, behavior: 'smooth'})" class="inline-flex items-center text-xs font-semibold text-amber-300 transition hover:text-white">
+                                                Explore Program &rarr;
+                                            </a>
+                                        </div>
+                                    </article>
+                                @empty
+                                    <p class="w-full rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-600">
+                                        {{ $programGroup['emptyMessage'] }}
+                                    </p>
+                                @endforelse
+                            </div>
+                        </div>
                     @endforeach
                 </div>
             </section>

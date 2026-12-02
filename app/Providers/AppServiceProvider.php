@@ -5,8 +5,13 @@ namespace App\Providers;
 use App\Models\AcademicCalendarEvent;
 use App\Models\Accreditation;
 use App\Models\BoardMember;
+use App\Models\EmergencyContact;
+use App\Models\EmergencyProcedure;
 use App\Models\Facility;
 use App\Models\OfficeDirectory;
+use App\Models\OsasOrganization;
+use App\Models\OsasProfile;
+use App\Models\OsasServiceCard;
 use App\Models\Scholarship;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
@@ -63,13 +68,38 @@ class AppServiceProvider extends ServiceProvider
                 ? Scholarship::orderBy('sort_order')->orderBy('id')->get()
                 : collect();
 
+            $emergencyContacts = Schema::hasTable('emergency_contacts')
+                ? EmergencyContact::orderBy('sort_order')->orderBy('id')->get()
+                : collect();
+
+            $emergencyProcedures = Schema::hasTable('emergency_procedures')
+                ? EmergencyProcedure::orderBy('sort_order')->orderBy('id')->get()
+                : collect();
+
+            $osasProfile = Schema::hasTable('osas_profiles')
+                ? OsasProfile::first()
+                : null;
+
+            $osasOrganizations = Schema::hasTable('osas_organizations')
+                ? OsasOrganization::orderBy('sort_order')->orderBy('id')->get()
+                : collect();
+
+            $osasServiceCards = Schema::hasTable('osas_service_cards')
+                ? OsasServiceCard::orderBy('sort_order')->orderBy('id')->get()
+                : collect();
+
             $view->with('boardRoots', $boardRoots)
                 ->with('allBoardMembers', $allBoardMembers)
                 ->with('accreditations', $accreditations)
                 ->with('offices', $offices)
                 ->with('facilities', $facilities)
                 ->with('calendarEvents', $calendarEvents)
-                ->with('scholarships', $scholarships);
+                ->with('scholarships', $scholarships)
+                ->with('emergencyContacts', $emergencyContacts)
+                ->with('emergencyProcedures', $emergencyProcedures)
+                ->with('osasProfile', $osasProfile)
+                ->with('osasOrganizations', $osasOrganizations)
+                ->with('osasServiceCards', $osasServiceCards);
         });
     }
 }

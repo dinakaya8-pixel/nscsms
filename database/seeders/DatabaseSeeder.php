@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             ProgramSeeder::class,
+            BasicEducationSeeder::class,
             NewsItemSeeder::class,
         ]);
     }

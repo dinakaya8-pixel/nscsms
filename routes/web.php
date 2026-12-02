@@ -3,11 +3,18 @@
 use App\Http\Controllers\AcademicCalendarEventController;
 use App\Http\Controllers\AccreditationController;
 use App\Http\Controllers\AdminTestController;
+use App\Http\Controllers\BasicEducationLevelController;
 use App\Http\Controllers\BoardMemberController;
+use App\Http\Controllers\EmergencyContactController;
+use App\Http\Controllers\EmergencyProcedureController;
 use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OfficeDirectoryController;
+use App\Http\Controllers\OsasOrganizationController;
+use App\Http\Controllers\OsasProfileController;
+use App\Http\Controllers\OsasServiceCardController;
 use App\Http\Controllers\ScholarshipController;
+use App\Http\Controllers\SeniorHighTrackController;
 use App\Models\BoardMember;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +26,14 @@ Route::get('/admin-test', [AdminTestController::class, 'index'])->name('admin.te
 Route::post('/admin-test/programs', [AdminTestController::class, 'storeProgram'])->name('admin.programs.store');
 Route::put('/admin-test/programs/{program}', [AdminTestController::class, 'updateProgram'])->name('admin.programs.update');
 Route::delete('/admin-test/programs/{program}', [AdminTestController::class, 'destroyProgram'])->name('admin.programs.destroy');
+
+Route::post('/admin-test/basic-education-levels', [BasicEducationLevelController::class, 'store'])->name('admin.basic-education-levels.store');
+Route::put('/admin-test/basic-education-levels/{basicEducationLevel}', [BasicEducationLevelController::class, 'update'])->name('admin.basic-education-levels.update');
+Route::delete('/admin-test/basic-education-levels/{basicEducationLevel}', [BasicEducationLevelController::class, 'destroy'])->name('admin.basic-education-levels.destroy');
+
+Route::post('/admin-test/senior-high-tracks', [SeniorHighTrackController::class, 'store'])->name('admin.senior-high-tracks.store');
+Route::put('/admin-test/senior-high-tracks/{seniorHighTrack}', [SeniorHighTrackController::class, 'update'])->name('admin.senior-high-tracks.update');
+Route::delete('/admin-test/senior-high-tracks/{seniorHighTrack}', [SeniorHighTrackController::class, 'destroy'])->name('admin.senior-high-tracks.destroy');
 
 Route::post('/admin-test/news', [AdminTestController::class, 'storeNews'])->name('admin.news.store');
 Route::put('/admin-test/news/{newsItem}', [AdminTestController::class, 'updateNews'])->name('admin.news.update');
@@ -63,3 +78,23 @@ Route::delete('/academic-calendar/{academicCalendarEvent}', [AcademicCalendarEve
 Route::post('/scholarships', [ScholarshipController::class, 'store'])->name('scholarships.store');
 Route::put('/scholarships/{scholarship}', [ScholarshipController::class, 'update'])->name('scholarships.update');
 Route::delete('/scholarships/{scholarship}', [ScholarshipController::class, 'destroy'])->name('scholarships.destroy');
+
+// CRUD routes for emergency contacts:
+Route::post('/emergency-contacts', [EmergencyContactController::class, 'store'])->name('emergency-contacts.store');
+Route::put('/emergency-contacts/{emergencyContact}', [EmergencyContactController::class, 'update'])->name('emergency-contacts.update');
+Route::delete('/emergency-contacts/{emergencyContact}', [EmergencyContactController::class, 'destroy'])->name('emergency-contacts.destroy');
+
+// CRUD routes for emergency procedures:
+Route::post('/emergency-procedures', [EmergencyProcedureController::class, 'store'])->name('emergency-procedures.store');
+Route::put('/emergency-procedures/{emergencyProcedure}', [EmergencyProcedureController::class, 'update'])->name('emergency-procedures.update');
+Route::delete('/emergency-procedures/{emergencyProcedure}', [EmergencyProcedureController::class, 'destroy'])->name('emergency-procedures.destroy');
+
+Route::post('/osas-profile', [OsasProfileController::class, 'save'])->name('osas-profile.save');
+
+Route::post('/osas-organizations', [OsasOrganizationController::class, 'store'])->name('osas-organizations.store');
+Route::put('/osas-organizations/{osasOrganization}', [OsasOrganizationController::class, 'update'])->name('osas-organizations.update');
+Route::delete('/osas-organizations/{osasOrganization}', [OsasOrganizationController::class, 'destroy'])->name('osas-organizations.destroy');
+
+Route::post('/osas-service-cards', [OsasServiceCardController::class, 'store'])->name('osas-service-cards.store');
+Route::put('/osas-service-cards/{osasServiceCard}', [OsasServiceCardController::class, 'update'])->name('osas-service-cards.update');
+Route::delete('/osas-service-cards/{osasServiceCard}', [OsasServiceCardController::class, 'destroy'])->name('osas-service-cards.destroy');
