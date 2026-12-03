@@ -7,6 +7,9 @@ use App\Http\Controllers\BasicEducationLevelController;
 use App\Http\Controllers\BoardMemberController;
 use App\Http\Controllers\EmergencyContactController;
 use App\Http\Controllers\EmergencyProcedureController;
+use App\Http\Controllers\EnrollmentFaqController;
+use App\Http\Controllers\EnrollmentRequirementController;
+use App\Http\Controllers\EnrollmentStepController;
 use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OfficeDirectoryController;
@@ -104,3 +107,16 @@ Route::delete('/osas-service-cards/{osasServiceCard}', [OsasServiceCardControlle
 Route::get('/programs/{slug}', [ProgramDetailController::class, 'show'])->name('programs.show');
 Route::post('/program-details', [ProgramDetailController::class, 'save'])->name('program-details.save');
 Route::delete('/program-details/{programDetail}', [ProgramDetailController::class, 'destroy'])->name('program-details.destroy');
+
+Route::post('/enrollment-steps', [EnrollmentStepController::class, 'store'])->name('enrollment-steps.store');
+Route::put('/enrollment-steps/{enrollmentStep}', [EnrollmentStepController::class, 'update'])->name('enrollment-steps.update');
+Route::delete('/enrollment-steps/{enrollmentStep}', [EnrollmentStepController::class, 'destroy'])->name('enrollment-steps.destroy');
+
+Route::post('/enrollment-requirements', [EnrollmentRequirementController::class, 'store'])->name('enrollment-requirements.store');
+Route::put('/enrollment-requirements/{enrollmentRequirement}', [EnrollmentRequirementController::class, 'update'])->name('enrollment-requirements.update');
+Route::delete('/enrollment-requirements/{enrollmentRequirement}', [EnrollmentRequirementController::class, 'destroy'])->name('enrollment-requirements.destroy');
+
+// Enrollment Routes
+Route::post('/enrollment-faqs', [EnrollmentFaqController::class, 'store'])->name('enrollment-faqs.store');
+Route::put('/enrollment-faqs/{enrollmentFaq}', [EnrollmentFaqController::class, 'update'])->name('enrollment-faqs.update');
+Route::delete('/enrollment-faqs/{enrollmentFaq}', [EnrollmentFaqController::class, 'destroy'])->name('enrollment-faqs.destroy');

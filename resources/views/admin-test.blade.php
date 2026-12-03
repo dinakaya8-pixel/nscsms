@@ -160,15 +160,15 @@
                 majors: [],
                 nextMajorKey: 0,
                 nextFaqKey: 0,
+                nextProgramFaqKey: 0,
+                nextUpdateKey: 0,
                 headName: '',
                 headRole: '',
                 headPhotoPreview: null,
                 contactEmail: '',
                 contactPhone: '',
                 contactLocation: '',
-                programFaqsJson: '',
-                updatesJson: '',
-                updatesJsonError: '',
+                programFaqs: [],
                 updateCards: [],
                 loadDetail(d) {
                     this.$refs.pageForm.querySelectorAll('input[type=file]').forEach((input) => {
@@ -200,11 +200,41 @@
                     this.contactEmail = d.contact_email ?? '';
                     this.contactPhone = d.contact_phone ?? '';
                     this.contactLocation = d.contact_location ?? '';
-                    this.programFaqsJson = d.program_faqs ? JSON.stringify(d.program_faqs, null, 2) : '';
-                    this.updateCards = Array.isArray(d.updates) ? d.updates : [];
-                    this.updatesJson = JSON.stringify(this.updateCards.map(({ image, ...update }) => update), null, 2);
-                    this.updatesJsonError = '';
+                    this.programFaqs = Array.isArray(d.program_faqs) ? d.program_faqs.map((faq, index) => ({
+                        _key: `saved-program-faq-${index}`,
+                        question: faq.question ?? '',
+                        answer: faq.answer ?? '',
+                    })) : [];
+                    this.updateCards = Array.isArray(d.updates) ? d.updates.map((update, index) => ({
+                        ...update,
+                        _key: `saved-update-${index}`,
+                        _sourceIndex: index,
+                    })) : [];
                     window.scrollTo({ top: this.$el.offsetTop - 24, behavior: 'smooth' });
+                },
+                addProgramFaq() {
+                    this.programFaqs.push({
+                        _key: `new-program-faq-${this.nextProgramFaqKey++}`,
+                        question: '',
+                        answer: '',
+                    });
+                },
+                removeProgramFaq(index) {
+                    this.programFaqs.splice(index, 1);
+                },
+                addUpdate() {
+                    this.updateCards.push({
+                        _key: `new-update-${this.nextUpdateKey++}`,
+                        _sourceIndex: null,
+                        badge: '',
+                        title: '',
+                        author: '',
+                        date: '',
+                        excerpt: '',
+                    });
+                },
+                removeUpdate(index) {
+                    this.updateCards.splice(index, 1);
                 },
                 addMajor() {
                     this.majors.push({
@@ -256,33 +286,6 @@
                     }
 
                     return /^https?:\/\//i.test(path) ? path : this.imageBaseUrl + path.replace(/^\/+/, '');
-                },
-                syncUpdateCards() {
-                    this.updatesJsonError = '';
-                    let updates;
-
-                    try {
-                        updates = JSON.parse(this.updatesJson || '[]');
-                    } catch (error) {
-                        this.updateCards = [];
-                        if (!(error instanceof SyntaxError)) {
-                            throw error;
-                        }
-
-                        this.updatesJsonError = 'Enter a valid JSON array before uploading update images.';
-                        return;
-                    }
-
-                    if (!Array.isArray(updates) || !updates.every(update => update && typeof update === 'object' && !Array.isArray(update))) {
-                        this.updateCards = [];
-                        this.updatesJsonError = 'Program updates must be a JSON array of update objects.';
-                        return;
-                    }
-
-                    this.updateCards = updates.map((update, index) => ({
-                        ...update,
-                        image: this.updateCards[index]?.image ?? null,
-                    }));
                 }
             }"
             class="grid grid-cols-1 lg:grid-cols-12 gap-8"
@@ -450,29 +453,108 @@
                         </div>
                     </div>
 
-                    <details class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/70 space-y-3">
-                        <summary class="text-xs font-bold text-[#0b381b] cursor-pointer">Advanced: Program Details FAQs &amp; Updates (JSON)</summary>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Program Details Accordions JSON (`[{"question":"...","answer":"..."}]`)</label>
-                            <textarea name="program_faqs_json" x-model="programFaqsJson" rows="3" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono bg-white"></textarea>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Program Updates Cards JSON (`[{"badge":"Event","title":"...","author":"...","date":"...","excerpt":"..."}]`)</label>
-                            <textarea name="updates_json" x-model="updatesJson" @input="syncUpdateCards()" rows="4" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono bg-white"></textarea>
-                            <p x-show="updatesJsonError" x-text="updatesJsonError" role="alert" class="mt-1 text-[11px] font-medium text-red-700"></p>
-                        </div>
-                        <div x-show="updateCards.length" class="space-y-3">
-                            <p class="text-[11px] font-semibold text-slate-700">Update Card Images</p>
-                            <template x-for="(update, index) in updateCards" :key="(programId ?? 'new') + '-' + index">
-                                <div class="rounded-lg border border-slate-200 bg-white p-3">
-                                    <label class="mb-1 block text-[11px] font-semibold text-slate-700" x-text="`Update ${index + 1}: ${update.title || 'Program update'}`"></label>
-                                    <input type="file" :name="`update_images[${index}]`" accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-[#0b381b] hover:file:bg-emerald-100">
-                                    <template x-if="update.image">
-                                        <img :src="imageUrl(update.image)" alt="Current update image" onerror="this.onerror=null;this.src='{{ asset('images/placeholder.png') }}'" class="mt-2 h-12 w-20 rounded-lg object-cover ring-1 ring-slate-200">
-                                    </template>
-                                    <p class="mt-1 text-[11px] text-slate-500" x-text="update.image ? 'A current image is saved. Upload a new image to replace it.' : 'No image uploaded yet; the page will use the NSC fallback image.'"></p>
+                    <details class="border border-slate-200 rounded-xl bg-slate-50/70">
+                        <summary class="cursor-pointer rounded-xl px-4 py-3 text-sm font-bold text-[#0b381b] hover:bg-slate-100">
+                            Program FAQs &amp; updates
+                            <span class="ml-1 text-xs font-normal text-slate-500">Add and edit items without JSON</span>
+                        </summary>
+                        <div class="space-y-6 border-t border-slate-200 p-4">
+                            <input
+                                type="hidden"
+                                name="program_faqs_json"
+                                :value="JSON.stringify(programFaqs.map(({ _key, ...faq }) => faq))"
+                            >
+                            <input
+                                type="hidden"
+                                name="updates_json"
+                                :value="JSON.stringify(updateCards.map(({ image, _key, _sourceIndex, ...update }) => ({ ...update, _source_index: _sourceIndex })))"
+                            >
+
+                            <section class="space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h3 class="text-sm font-bold text-slate-900">Frequently asked questions</h3>
+                                        <p class="text-xs text-slate-500">Add a question and its answer for this program.</p>
+                                    </div>
+                                    <button type="button" @click="addProgramFaq()" class="rounded-lg border border-[#0b381b]/20 bg-white px-3 py-2 text-xs font-semibold text-[#0b381b] hover:bg-emerald-50">
+                                        + Add FAQ
+                                    </button>
                                 </div>
-                            </template>
+
+                                <template x-for="(faq, index) in programFaqs" :key="faq._key">
+                                    <div class="space-y-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
+                                        <div class="flex items-center justify-between gap-3">
+                                            <span class="text-xs font-bold uppercase tracking-wide text-slate-500" x-text="`FAQ ${index + 1}`"></span>
+                                            <button type="button" @click="removeProgramFaq(index)" class="rounded-md px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50">Remove</button>
+                                        </div>
+                                        <label class="block text-xs font-semibold text-slate-700">
+                                            Question
+                                            <input type="text" x-model="faq.question" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                                        </label>
+                                        <label class="block text-xs font-semibold text-slate-700">
+                                            Answer
+                                            <textarea x-model="faq.answer" rows="3" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]"></textarea>
+                                        </label>
+                                    </div>
+                                </template>
+                                <p x-show="programFaqs.length === 0" class="rounded-lg border border-dashed border-slate-300 bg-white px-4 py-5 text-center text-xs text-slate-500">
+                                    No FAQs yet. Add one when you’re ready.
+                                </p>
+                            </section>
+
+                            <section class="space-y-3 border-t border-slate-200 pt-5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h3 class="text-sm font-bold text-slate-900">Program updates</h3>
+                                        <p class="text-xs text-slate-500">Share announcements and news with students.</p>
+                                    </div>
+                                    <button type="button" @click="addUpdate()" class="rounded-lg border border-[#0b381b]/20 bg-white px-3 py-2 text-xs font-semibold text-[#0b381b] hover:bg-emerald-50">
+                                        + Add update
+                                    </button>
+                                </div>
+
+                                <template x-for="(update, index) in updateCards" :key="update._key">
+                                    <article class="space-y-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
+                                        <div class="flex items-center justify-between gap-3">
+                                            <span class="text-xs font-bold uppercase tracking-wide text-slate-500" x-text="`Update ${index + 1}`"></span>
+                                            <button type="button" @click="removeUpdate(index)" class="rounded-md px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50">Remove</button>
+                                        </div>
+                                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                            <label class="block text-xs font-semibold text-slate-700">
+                                                Title
+                                                <input type="text" x-model="update.title" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                                            </label>
+                                            <label class="block text-xs font-semibold text-slate-700">
+                                                Badge
+                                                <input type="text" x-model="update.badge" placeholder="e.g. Announcement" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                                            </label>
+                                            <label class="block text-xs font-semibold text-slate-700">
+                                                Author
+                                                <input type="text" x-model="update.author" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                                            </label>
+                                            <label class="block text-xs font-semibold text-slate-700">
+                                                Date
+                                                <input type="text" x-model="update.date" placeholder="e.g. December 3, 2026" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                                            </label>
+                                        </div>
+                                        <label class="block text-xs font-semibold text-slate-700">
+                                            Short description
+                                            <textarea x-model="update.excerpt" rows="3" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]"></textarea>
+                                        </label>
+                                        <div class="rounded-lg bg-slate-50 p-3">
+                                            <label class="mb-1 block text-xs font-semibold text-slate-700">Update image</label>
+                                            <input type="file" :name="`update_images[${index}]`" accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-[#0b381b] hover:file:bg-emerald-100">
+                                            <template x-if="update.image">
+                                                <img :src="imageUrl(update.image)" alt="Current update image" onerror="this.onerror=null;this.src='{{ asset('images/placeholder.png') }}'" class="mt-2 h-14 w-24 rounded-lg object-cover ring-1 ring-slate-200">
+                                            </template>
+                                            <p class="mt-1 text-[11px] text-slate-500" x-text="update.image ? 'Current image saved. Upload another to replace it.' : 'No image yet; the page will use the NSC fallback image.'"></p>
+                                        </div>
+                                    </article>
+                                </template>
+                                <p x-show="updateCards.length === 0" class="rounded-lg border border-dashed border-slate-300 bg-white px-4 py-5 text-center text-xs text-slate-500">
+                                    No updates yet. Add one to share program news.
+                                </p>
+                            </section>
                         </div>
                     </details>
 
@@ -1684,6 +1766,370 @@
                         </div>
                     @empty
                         <p class="text-sm text-slate-500 py-4 text-center">No calendar entries added yet.</p>
+                    @endforelse
+                </div>
+            </div>
+        </section>
+
+        <hr class="border-slate-300">
+
+        <!-- ========================================== -->
+        <!-- 1. MANAGE ENROLLMENT STEPS                 -->
+        <!-- ========================================== -->
+        <section
+            x-data="{
+                editingId: null,
+                actionUrl: '{{ route('enrollment-steps.store') }}',
+                stepNumber: 1,
+                title: '',
+                description: '',
+                sortOrder: 1,
+                startEdit(st) {
+                    this.editingId = st.id;
+                    this.actionUrl = '/enrollment-steps/' + st.id;
+                    this.stepNumber = st.step_number ?? 1;
+                    this.title = st.title ?? '';
+                    this.description = st.description ?? '';
+                    this.sortOrder = st.sort_order ?? 0;
+                    window.scrollTo({ top: this.$el.offsetTop - 24, behavior: 'smooth' });
+                },
+                resetForm() {
+                    this.editingId = null;
+                    this.actionUrl = '{{ route('enrollment-steps.store') }}';
+                    this.stepNumber = 1;
+                    this.title = '';
+                    this.description = '';
+                    this.sortOrder = 1;
+                }
+            }"
+            class="grid grid-cols-1 lg:grid-cols-12 gap-8"
+        >
+            <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-xs border border-slate-200 h-fit">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-xl font-bold text-slate-900" x-text="editingId ? 'Edit Enrollment Step' : 'Add Enrollment Step'"></h2>
+                    <button type="button" x-show="editingId" @click="resetForm()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
+                        Cancel Edit
+                    </button>
+                </div>
+                <p class="text-xs text-slate-500 mb-5">Configure the numbered steps under "How to Enroll at NSC".</p>
+
+                <form :action="actionUrl" method="POST" class="space-y-4">
+                    @csrf
+                    <template x-if="editingId">
+                        <input type="hidden" name="_method" value="PUT">
+                    </template>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Step Number</label>
+                            <input type="number" name="step_number" x-model="stepNumber" min="1" required class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Sort Order</label>
+                            <input type="number" name="sort_order" x-model="sortOrder" min="0" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Step Title</label>
+                        <input type="text" name="title" x-model="title" required placeholder="e.g. Student Information Profile" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Step Instructions</label>
+                        <textarea name="description" x-model="description" rows="3" required class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 bg-[#0b381b] text-white text-sm font-semibold rounded-lg hover:bg-emerald-900 transition cursor-pointer">
+                        <span x-text="editingId ? 'Save Step Changes' : '+ Add Enrollment Step'"></span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-900 mb-4">Enrollment Steps ({{ $enrollmentSteps->count() }})</h2>
+                <div class="space-y-3">
+                    @forelse($enrollmentSteps as $st)
+                        <div class="flex items-center justify-between gap-4 p-3 border border-slate-200 rounded-xl hover:bg-slate-50">
+                            <div class="flex items-start gap-3 min-w-0">
+                                <span class="w-7 h-7 rounded-full bg-[#0b381b] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">{{ $st->step_number }}</span>
+                                <div class="min-w-0">
+                                    <h3 class="text-sm font-bold text-slate-900 truncate">{{ $st->title }}</h3>
+                                    <p class="text-xs text-slate-500 line-clamp-2">{{ $st->description }}</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" @click='startEdit(@json($st))' class="text-xs font-semibold text-[#0b381b] hover:text-emerald-900 px-3 py-1.5 rounded-lg hover:bg-emerald-50 transition cursor-pointer">
+                                    Edit
+                                </button>
+                                <form action="{{ route('enrollment-steps.destroy', $st) }}" method="POST" onsubmit="return confirm('Delete this enrollment step?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-xs font-semibold text-red-600 hover:text-red-800 px-3 py-1.5 rounded-lg hover:bg-red-50 transition cursor-pointer">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @empty
+                        <p class="text-sm text-slate-500 py-4 text-center">No database steps added yet (public view displays default steps).</p>
+                    @endforelse
+                </div>
+            </div>
+        </section>
+
+        <hr class="border-slate-300">
+
+        <!-- ========================================== -->
+        <!-- 2. MANAGE ENROLLMENT DOCUMENT REQUIREMENTS    -->
+        <!-- ========================================== -->
+        <section
+            x-data="{
+                editingId: null,
+                actionUrl: '{{ route('enrollment-requirements.store') }}',
+                studentType: 'freshmen',
+                title: '',
+                description: '',
+                sortOrder: 0,
+                filterType: 'all',
+                startEdit(req) {
+                    this.editingId = req.id;
+                    this.actionUrl = '/enrollment-requirements/' + req.id;
+                    this.studentType = req.student_type ?? 'freshmen';
+                    this.title = req.title ?? '';
+                    this.description = req.description ?? '';
+                    this.sortOrder = req.sort_order ?? 0;
+                    window.scrollTo({ top: this.$el.offsetTop - 24, behavior: 'smooth' });
+                },
+                resetForm() {
+                    this.editingId = null;
+                    this.actionUrl = '{{ route('enrollment-requirements.store') }}';
+                    this.studentType = 'freshmen';
+                    this.title = '';
+                    this.description = '';
+                    this.sortOrder = 0;
+                }
+            }"
+            class="grid grid-cols-1 lg:grid-cols-12 gap-8"
+        >
+            <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-xs border border-slate-200 h-fit">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-xl font-bold text-slate-900" x-text="editingId ? 'Edit Document Requirement' : 'Add Document Requirement'"></h2>
+                    <button type="button" x-show="editingId" @click="resetForm()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
+                        Cancel Edit
+                    </button>
+                </div>
+                <p class="text-xs text-slate-500 mb-5">Manage admission document requirements per student category.</p>
+
+                <form :action="actionUrl" method="POST" class="space-y-4">
+                    @csrf
+                    <template x-if="editingId">
+                        <input type="hidden" name="_method" value="PUT">
+                    </template>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Student Type</label>
+                            <select name="student_type" x-model="studentType" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:border-[#0b381b] focus:ring-[#0b381b]">
+                                @foreach(\App\Models\EnrollmentRequirement::TYPES as $typeKey => $typeInfo)
+                                    <option value="{{ $typeKey }}">{{ $typeInfo['label'] }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Order</label>
+                            <input type="number" name="sort_order" x-model="sortOrder" min="0" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Document / Requirement Title</label>
+                        <input type="text" name="title" x-model="title" required placeholder="e.g. Form 138 (Report Card)" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Details / Instructions (Optional)</label>
+                        <textarea name="description" x-model="description" rows="2" placeholder="e.g. Original copy from Senior High School" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 bg-[#0b381b] text-white text-sm font-semibold rounded-lg hover:bg-emerald-900 transition cursor-pointer">
+                        <span x-text="editingId ? 'Save Requirement Changes' : '+ Add Document Requirement'"></span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <h2 class="text-xl font-bold text-slate-900">Document Requirements ({{ $enrollmentRequirements->count() }})</h2>
+
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" @click="filterType = 'all'" :class="filterType === 'all' ? 'bg-[#0b381b] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer">All</button>
+                        @foreach(\App\Models\EnrollmentRequirement::TYPES as $typeKey => $typeInfo)
+                            <button type="button" @click="filterType = '{{ $typeKey }}'" :class="filterType === '{{ $typeKey }}' ? 'bg-[#0b381b] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer">{{ $typeInfo['label'] }}</button>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    @forelse($enrollmentRequirements as $req)
+                        @php
+                            $typeLabel = \App\Models\EnrollmentRequirement::TYPES[$req->student_type]['label'] ?? ucfirst($req->student_type);
+                        @endphp
+                        <div
+                            x-show="filterType === 'all' || filterType === '{{ $req->student_type }}'"
+                            class="flex items-center justify-between gap-4 p-3 border border-slate-200 rounded-xl hover:bg-slate-50"
+                        >
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-[#0b381b]">{{ $typeLabel }}</span>
+                                    <span class="text-[10px] text-slate-400">Order: {{ $req->sort_order }}</span>
+                                </div>
+                                <h3 class="text-sm font-bold text-slate-900 mt-1 truncate">{{ $req->title }}</h3>
+                                @if($req->description)
+                                    <p class="text-xs text-slate-500 truncate">{{ $req->description }}</p>
+                                @endif
+                            </div>
+
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" @click='startEdit(@json($req))' class="text-xs font-semibold text-[#0b381b] hover:text-emerald-900 px-3 py-1.5 rounded-lg hover:bg-emerald-50 transition cursor-pointer">
+                                    Edit
+                                </button>
+                                <form action="{{ route('enrollment-requirements.destroy', $req) }}" method="POST" onsubmit="return confirm('Delete this requirement?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-xs font-semibold text-red-600 hover:text-red-800 px-3 py-1.5 rounded-lg hover:bg-red-50 transition cursor-pointer">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @empty
+                        <p class="text-sm text-slate-500 py-4 text-center">No database requirements added yet (public view displays default items).</p>
+                    @endforelse
+                </div>
+            </div>
+        </section>
+
+        <hr class="border-slate-300">
+
+        <!-- ========================================== -->
+        <!-- 3. MANAGE ENROLLMENT FAQS                  -->
+        <!-- ========================================== -->
+        <section
+            x-data="{
+                editingId: null,
+                actionUrl: '{{ route('enrollment-faqs.store') }}',
+                question: '',
+                answer: '',
+                subHeading: '',
+                subDescription: '',
+                bulletsInput: '',
+                sortOrder: 0,
+                startEdit(faq) {
+                    this.editingId = faq.id;
+                    this.actionUrl = '/enrollment-faqs/' + faq.id;
+                    this.question = faq.question ?? '';
+                    this.answer = faq.answer ?? '';
+                    this.subHeading = faq.sub_heading ?? '';
+                    this.subDescription = faq.sub_description ?? '';
+                    this.bulletsInput = Array.isArray(faq.bullets) ? faq.bullets.join('\n') : '';
+                    this.sortOrder = faq.sort_order ?? 0;
+                    window.scrollTo({ top: this.$el.offsetTop - 24, behavior: 'smooth' });
+                },
+                resetForm() {
+                    this.editingId = null;
+                    this.actionUrl = '{{ route('enrollment-faqs.store') }}';
+                    this.question = '';
+                    this.answer = '';
+                    this.subHeading = '';
+                    this.subDescription = '';
+                    this.bulletsInput = '';
+                    this.sortOrder = 0;
+                }
+            }"
+            class="grid grid-cols-1 lg:grid-cols-12 gap-8"
+        >
+            <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-xs border border-slate-200 h-fit">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-xl font-bold text-slate-900" x-text="editingId ? 'Edit Enrollment FAQ' : 'Add Enrollment FAQ'"></h2>
+                    <button type="button" x-show="editingId" @click="resetForm()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
+                        Cancel Edit
+                    </button>
+                </div>
+                <p class="text-xs text-slate-500 mb-5">Manage admission questions, sub-headings, and bullet guidelines.</p>
+
+                <form :action="actionUrl" method="POST" class="space-y-4">
+                    @csrf
+                    <template x-if="editingId">
+                        <input type="hidden" name="_method" value="PUT">
+                    </template>
+
+                    <div class="grid grid-cols-4 gap-3">
+                        <div class="col-span-3">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Question</label>
+                            <input type="text" name="question" x-model="question" required placeholder="e.g. What if I am a former student who wants to be readmitted?" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Order</label>
+                            <input type="number" name="sort_order" x-model="sortOrder" min="0" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Answer Paragraph (Optional)</label>
+                        <textarea name="answer" x-model="answer" rows="3" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Sub-heading (Optional)</label>
+                        <input type="text" name="sub_heading" x-model="subHeading" placeholder="e.g. Categories of International Student Applicants" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Sub-heading Note (Optional)</label>
+                        <textarea name="sub_description" x-model="subDescription" rows="2" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Bullet Items <span class="text-slate-400 font-normal">(1 per line)</span></label>
+                        <textarea name="bullets_input" x-model="bulletsInput" rows="4" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 bg-[#0b381b] text-white text-sm font-semibold rounded-lg hover:bg-emerald-900 transition cursor-pointer">
+                        <span x-text="editingId ? 'Save FAQ Changes' : '+ Add Enrollment FAQ'"></span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-900 mb-4">Enrollment FAQs ({{ $enrollmentFaqs->count() }})</h2>
+                <div class="space-y-3">
+                    @forelse($enrollmentFaqs as $faq)
+                        <div class="flex items-center justify-between gap-4 p-3 border border-slate-200 rounded-xl hover:bg-slate-50">
+                            <div class="min-w-0">
+                                <span class="text-[10px] text-slate-400">Order: {{ $faq->sort_order }}</span>
+                                <h3 class="text-sm font-bold text-slate-900 truncate">{{ $faq->question }}</h3>
+                                <p class="text-xs text-slate-500 truncate">
+                                    {{ $faq->answer ?: ($faq->sub_heading ?: 'Bullet list FAQ') }}
+                                </p>
+                            </div>
+
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" @click='startEdit(@json($faq))' class="text-xs font-semibold text-[#0b381b] hover:text-emerald-900 px-3 py-1.5 rounded-lg hover:bg-emerald-50 transition cursor-pointer">
+                                    Edit
+                                </button>
+                                <form action="{{ route('enrollment-faqs.destroy', $faq) }}" method="POST" onsubmit="return confirm('Delete this FAQ?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-xs font-semibold text-red-600 hover:text-red-800 px-3 py-1.5 rounded-lg hover:bg-red-50 transition cursor-pointer">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @empty
+                        <p class="text-sm text-slate-500 py-4 text-center">No database FAQs added yet (public view displays default FAQs).</p>
                     @endforelse
                 </div>
             </div>

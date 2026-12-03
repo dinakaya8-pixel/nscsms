@@ -104,6 +104,7 @@
                         </div>
                     </div>
                 </div>
+
                 <!-- Admissions Mega-Menu -->
                 <div class="relative group">
                     <button type="button" 
@@ -115,7 +116,7 @@
                         </svg>
                     </button>
 
-                    <div class="absolute left-0 mt-0 w-[360px] bg-white rounded-2xl shadow-2xl border border-slate-200/80 p-6 opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 ease-out z-50">
+                    <div class="absolute left-0 mt-0 w-[380px] bg-white rounded-2xl shadow-2xl border border-slate-200/80 p-6 opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 ease-out z-50">
                         <div class="flex items-center space-x-2 text-[#0b381b] font-bold text-sm mb-3">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -123,15 +124,19 @@
                             <span>Enrollment &amp; Financial Aid</span>
                         </div>
                         <div class="space-y-1.5">
-                            <a href="#enrollment" @click.prevent="activeTab = 'admissions-enrollment'; window.scrollTo({top: 0, behavior: 'smooth'})" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
+                            <a href="#enrollment" @click.prevent="activeTab = 'admissions-enrollment'; window.scrollTo({top: 0, behavior: 'smooth'})" :class="activeTab === 'admissions-enrollment' ? 'bg-emerald-50/90' : ''" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
                                 <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Enrollment Procedures</div>
-                                <p class="text-xs text-slate-500 mt-0.5">Requirements for incoming freshmen and transferees</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Step-by-step guide, document requirements, and FAQs</p>
                             </a>
-                            <a href="#tuition" @click.prevent="activeTab = 'admissions-tuition'; window.scrollTo({top: 0, behavior: 'smooth'})" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
+                            <a href="#course-guide" @click.prevent="activeTab = 'admissions-course-guide'; window.scrollTo({top: 0, behavior: 'smooth'})" :class="activeTab === 'admissions-course-guide' ? 'bg-emerald-50/90' : ''" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
+                                <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Course Selection Guide</div>
+                                <p class="text-xs text-slate-500 mt-0.5">Match your interests and career goals to NSC programs</p>
+                            </a>
+                            <a href="#tuition" @click.prevent="activeTab = 'admissions-tuition'; window.scrollTo({top: 0, behavior: 'smooth'})" :class="activeTab === 'admissions-tuition' ? 'bg-emerald-50/90' : ''" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
                                 <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Tuition &amp; Fees</div>
                                 <p class="text-xs text-slate-500 mt-0.5">Assessment schedules and payment options</p>
                             </a>
-                            <a href="#scholarships" @click.prevent="activeTab = 'admissions-scholarships'; window.scrollTo({top: 0, behavior: 'smooth'})" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
+                            <a href="#scholarships" @click.prevent="activeTab = 'admissions-scholarships'; window.scrollTo({top: 0, behavior: 'smooth'})" :class="activeTab === 'admissions-scholarships' ? 'bg-emerald-50/90' : ''" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
                                 <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Scholarships &amp; Financial Aid</div>
                                 <p class="text-xs text-slate-500 mt-0.5">CHED, government, and partner financial assistance programs</p>
                             </a>
@@ -316,16 +321,40 @@
                 </div>
             </div>
 
-           <!-- Mobile Accordion Item: Admissions -->
+          <!-- Mobile Accordion Item: Admissions -->
             <div>
-                <button type="button" @click="openDropdown = openDropdown === 'admissions' ? null : 'admissions'" class="w-full flex justify-between items-center py-2 text-sm font-medium text-slate-800">
+                <button type="button"
+                        @click="openDropdown = openDropdown === 'admissions' ? null : 'admissions'"
+                        :class="activeTab.startsWith('admissions') ? 'text-[#0b381b] font-bold' : 'font-medium text-slate-800'"
+                        class="w-full flex justify-between items-center py-2 text-sm transition">
                     <span>Admissions</span>
-                    <svg class="w-4 h-4 transition-transform" :class="openDropdown === 'admissions' ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    <svg class="w-4 h-4 transition-transform" :class="openDropdown === 'admissions' ? 'rotate-180 text-[#0b381b]' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                 </button>
-                <div x-show="openDropdown === 'admissions'" class="pl-4 space-y-2 py-2 border-l-2 border-emerald-600/30">
-                    <a href="#enrollment" @click.prevent="activeTab = 'admissions-enrollment'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">Enrollment Procedures</a>
-                    <a href="#tuition" @click.prevent="activeTab = 'admissions-tuition'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">Tuition &amp; Fees</a>
-                    <a href="#scholarships" @click.prevent="activeTab = 'admissions-scholarships'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">Scholarships &amp; Financial Aid</a>
+                <div x-show="openDropdown === 'admissions'" class="pl-4 space-y-2 py-2 border-l-2 border-[#0b381b]/40">
+                    <a href="#enrollment"
+                       @click.prevent="activeTab = 'admissions-enrollment'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})"
+                       :class="activeTab === 'admissions-enrollment' ? 'text-[#0b381b] font-bold' : 'text-slate-600 hover:text-[#0b381b]'"
+                       class="block py-1 text-xs transition">
+                        Enrollment Procedures
+                    </a>
+                    <a href="#course-guide"
+                       @click.prevent="activeTab = 'admissions-course-guide'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})"
+                       :class="activeTab === 'admissions-course-guide' ? 'text-[#0b381b] font-bold' : 'text-slate-600 hover:text-[#0b381b]'"
+                       class="block py-1 text-xs transition">
+                        Course Selection Guide
+                    </a>
+                    <a href="#tuition"
+                       @click.prevent="activeTab = 'admissions-tuition'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})"
+                       :class="activeTab === 'admissions-tuition' ? 'text-[#0b381b] font-bold' : 'text-slate-600 hover:text-[#0b381b]'"
+                       class="block py-1 text-xs transition">
+                        Tuition &amp; Fees
+                    </a>
+                    <a href="#scholarships"
+                       @click.prevent="activeTab = 'admissions-scholarships'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})"
+                       :class="activeTab === 'admissions-scholarships' ? 'text-[#0b381b] font-bold' : 'text-slate-600 hover:text-[#0b381b]'"
+                       class="block py-1 text-xs transition">
+                        Scholarships &amp; Financial Aid
+                    </a>
                 </div>
             </div>
 

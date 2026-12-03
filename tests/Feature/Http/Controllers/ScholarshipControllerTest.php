@@ -41,7 +41,8 @@ class ScholarshipControllerTest extends TestCase
             ->assertSee('Scholarship Committee and Coordinator')
             ->assertSee('Melvin Mangada Scholarship')
             ->assertSee('x-data="scholarshipDirectory(JSON.parse(', false)
-            ->assertSee("x-show=\"activeTab === 'admissions-enrollment' || activeTab === 'admissions-tuition'\"", false)
+            ->assertSee("x-show=\"activeTab === 'admissions-enrollment'\"", false)
+            ->assertSee('How to Enroll at NSC')
             ->assertViewHas('scholarships', fn ($scholarships): bool => $scholarships->contains('title', 'Future Grant'));
     }
 }

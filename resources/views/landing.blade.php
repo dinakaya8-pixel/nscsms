@@ -22,6 +22,8 @@
         @include('landing.about.office')
         @include('landing.admissions.landing')
         @include('landing.admissions.scholarships')
+        @include('landing.admissions.enrollment')
+        @include('landing.admissions.course-guide')
         @include('landing.academics.landing')
         @include('landing.student-life.landing')
         @include('landing.student-life.osas')

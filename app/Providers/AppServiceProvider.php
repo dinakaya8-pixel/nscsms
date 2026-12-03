@@ -7,6 +7,9 @@ use App\Models\Accreditation;
 use App\Models\BoardMember;
 use App\Models\EmergencyContact;
 use App\Models\EmergencyProcedure;
+use App\Models\EnrollmentFaq;
+use App\Models\EnrollmentRequirement;
+use App\Models\EnrollmentStep;
 use App\Models\Facility;
 use App\Models\OfficeDirectory;
 use App\Models\OsasOrganization;
@@ -93,6 +96,18 @@ class AppServiceProvider extends ServiceProvider
                 ? ProgramDetail::orderBy('code')->get()
                 : collect();
 
+            $enrollmentSteps = Schema::hasTable('enrollment_steps')
+                ? EnrollmentStep::orderBy('sort_order')->orderBy('step_number')->orderBy('id')->get()
+                : collect();
+
+            $enrollmentRequirements = Schema::hasTable('enrollment_requirements')
+                ? EnrollmentRequirement::orderBy('sort_order')->orderBy('id')->get()
+                : collect();
+
+            $enrollmentFaqs = Schema::hasTable('enrollment_faqs')
+                ? EnrollmentFaq::orderBy('sort_order')->orderBy('id')->get()
+                : collect();
+
             $view->with('boardRoots', $boardRoots)
                 ->with('allBoardMembers', $allBoardMembers)
                 ->with('accreditations', $accreditations)
@@ -105,7 +120,10 @@ class AppServiceProvider extends ServiceProvider
                 ->with('osasProfile', $osasProfile)
                 ->with('osasOrganizations', $osasOrganizations)
                 ->with('osasServiceCards', $osasServiceCards)
-                ->with('programDetails', $programDetails);
+                ->with('programDetails', $programDetails)
+                ->with('enrollmentSteps', $enrollmentSteps)
+                ->with('enrollmentRequirements', $enrollmentRequirements)
+                ->with('enrollmentFaqs', $enrollmentFaqs);
         });
     }
 }

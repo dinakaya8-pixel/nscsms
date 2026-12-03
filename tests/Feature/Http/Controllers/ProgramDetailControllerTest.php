@@ -403,6 +403,45 @@ class ProgramDetailControllerTest extends TestCase
         Storage::disk('public')->assertExists('program-details/updates/current.jpg');
     }
 
+    public function test_removing_an_update_keeps_the_remaining_update_image(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('program-details/updates/first.jpg', 'first image');
+        Storage::disk('public')->put('program-details/updates/second.jpg', 'second image');
+
+        $program = Program::create([
+            'code' => 'BSIT',
+            'title' => 'Information Technology',
+            'description' => 'Information technology program.',
+            'image_path' => 'images/program-bsit.jpg',
+        ]);
+        $detail = $program->programDetail;
+        $detail->update([
+            'updates' => [
+                ['title' => 'Remove this update', 'image' => 'storage/program-details/updates/first.jpg'],
+                ['title' => 'Keep this update', 'image' => 'storage/program-details/updates/second.jpg'],
+            ],
+        ]);
+
+        $this->post(route('program-details.save'), [
+            'program_id' => $program->id,
+            'slug' => 'bsit',
+            'code' => 'BSIT',
+            'title' => 'Information Technology',
+            'overview' => 'Updated overview.',
+            'updates_json' => '[{"title":"Keep this update","_source_index":1},{"title":"New update","_source_index":null}]',
+        ])->assertRedirect()
+            ->assertSessionHas('success', 'Program page details saved.');
+
+        $this->assertSame(
+            [
+                ['title' => 'Keep this update', 'image' => 'storage/program-details/updates/second.jpg'],
+                ['title' => 'New update'],
+            ],
+            $detail->refresh()->updates
+        );
+    }
+
     public function test_invalid_program_updates_json_is_rejected_without_changing_saved_content(): void
     {
         $program = Program::create([

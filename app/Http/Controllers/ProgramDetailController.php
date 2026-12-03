@@ -158,17 +158,25 @@ class ProgramDetailController extends Controller
                 ]);
             }
 
-            $oldImage = $existing?->updates[$index]['image'] ?? null;
+            $sourceIndex = array_key_exists('_source_index', $update)
+                ? $update['_source_index']
+                : $index;
+            unset($update['_source_index']);
+            $oldImage = is_int($sourceIndex) && $sourceIndex >= 0
+                ? ($existing?->updates[$sourceIndex]['image'] ?? null)
+                : null;
             $uploadedImage = $request->file("update_images.{$index}");
 
             if ($uploadedImage instanceof UploadedFile) {
-                $updates[$index]['image'] = $this->storeImage($uploadedImage, 'program-details/updates');
+                $update['image'] = $this->storeImage($uploadedImage, 'program-details/updates');
                 $pathsToDelete[] = $oldImage;
             } elseif ($oldImage) {
-                $updates[$index]['image'] = $oldImage;
+                $update['image'] = $oldImage;
             } else {
-                unset($updates[$index]['image']);
+                unset($update['image']);
             }
+
+            $updates[$index] = $update;
         }
 
         foreach ($request->file('update_images', []) as $index => $uploadedImage) {
