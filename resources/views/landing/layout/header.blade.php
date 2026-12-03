@@ -167,8 +167,8 @@
                                 <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Undergraduate degrees</p>
                             </a>
                             <a href="#unit-earner" @click.prevent="activeTab = 'academics-unit-earner'; window.scrollTo({top: 0, behavior: 'smooth'})" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
-                                <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Unit Earner Program</div>
-                                <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Professional development</p>
+                                <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Professional Teaching Certificate Program (PTCP)</div>
+                                <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Teacher certification coursework</p>
                             </a>
                         </div>
                     </div>
@@ -338,7 +338,7 @@
                 <div x-show="openDropdown === 'academics'" class="pl-4 space-y-2 py-2 border-l-2 border-emerald-600/30">
                     <a href="#basic-education" @click.prevent="activeTab = 'academics-basic-education'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">Basic Education</a>
                     <a href="#programs" @click.prevent="activeTab = 'academics-programs'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">College Degree Programs</a>
-                    <a href="#unit-earner" @click.prevent="activeTab = 'academics-unit-earner'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">Unit Earner Program</a>
+                    <a href="#unit-earner" @click.prevent="activeTab = 'academics-unit-earner'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">Professional Teaching Certificate Program (PTCP)</a>
                     <a href="#departments" @click.prevent="activeTab = 'academics-departments'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">Departments</a>
                 </div>
             </div>

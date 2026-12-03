@@ -12,6 +12,7 @@ use App\Models\OfficeDirectory;
 use App\Models\OsasOrganization;
 use App\Models\OsasProfile;
 use App\Models\OsasServiceCard;
+use App\Models\ProgramDetail;
 use App\Models\Scholarship;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
@@ -88,6 +89,10 @@ class AppServiceProvider extends ServiceProvider
                 ? OsasServiceCard::orderBy('sort_order')->orderBy('id')->get()
                 : collect();
 
+            $programDetails = Schema::hasTable('program_details')
+                ? ProgramDetail::orderBy('code')->get()
+                : collect();
+
             $view->with('boardRoots', $boardRoots)
                 ->with('allBoardMembers', $allBoardMembers)
                 ->with('accreditations', $accreditations)
@@ -99,7 +104,8 @@ class AppServiceProvider extends ServiceProvider
                 ->with('emergencyProcedures', $emergencyProcedures)
                 ->with('osasProfile', $osasProfile)
                 ->with('osasOrganizations', $osasOrganizations)
-                ->with('osasServiceCards', $osasServiceCards);
+                ->with('osasServiceCards', $osasServiceCards)
+                ->with('programDetails', $programDetails);
         });
     }
 }

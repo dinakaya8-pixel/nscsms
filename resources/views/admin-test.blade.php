@@ -77,7 +77,7 @@
                         Cancel Edit
                     </button>
                 </div>
-                <p class="text-xs text-slate-500 mb-5">Manage College degree and unit-earner cards shown in their separate landing-page sections.</p>
+                <p class="text-xs text-slate-500 mb-5">Manage College degree and Professional Teaching Certificate Program (PTCP) cards in their landing-page sections.</p>
 
                 <form :action="actionUrl" method="POST" enctype="multipart/form-data" class="space-y-4">
                     @csrf
@@ -85,7 +85,7 @@
                         <input type="hidden" name="_method" value="PUT">
                     </template>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Program Code (e.g., BSCS)</label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Program Code (e.g., BSIT, BSOA, BSHM, BSED, BEED, PTCP)</label>
                         <input type="text" name="code" x-model="code" required class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
                     </div>
                     <div>
@@ -108,7 +108,7 @@
 
             <!-- List -->
             <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
-                <h2 class="text-xl font-bold text-slate-900 mb-4">College and Unit-Earner Programs ({{ $programs->count() }})</h2>
+                <h2 class="text-xl font-bold text-slate-900 mb-4">College and PTCP Programs ({{ $programs->count() }})</h2>
                 <div class="space-y-3">
                     @forelse($programs as $program)
                         <div class="flex items-center justify-between p-3 border border-slate-200 rounded-xl hover:bg-slate-50">
@@ -135,6 +135,378 @@
                         </div>
                     @empty
                         <p class="text-sm text-slate-500 py-4 text-center">No programs found in the database.</p>
+                    @endforelse
+                </div>
+            </div>
+        </section>
+
+        <hr class="border-slate-300">
+
+        <!-- ========================================== -->
+        <!-- MANAGE DEDICATED PROGRAM PAGES             -->
+        <!-- ========================================== -->
+        <section
+            x-data="{
+                actionUrl: '{{ route('program-details.save') }}',
+                imageBaseUrl: '{{ rtrim(url('/'), '/') }}/',
+                programId: null,
+                slug: 'bsit',
+                code: 'BSIT',
+                title: 'Bachelor of Science in Information Technology',
+                bannerSubtitle: '',
+                bannerImagePreview: null,
+                overview: '',
+                majorsCalloutTitle: 'NORTHERN SAMAR COLLEGES (NSC) OFFERS SPECIALIZATIONS UNDER THIS PROGRAM:',
+                majors: [],
+                nextMajorKey: 0,
+                nextFaqKey: 0,
+                headName: '',
+                headRole: '',
+                headPhotoPreview: null,
+                contactEmail: '',
+                contactPhone: '',
+                contactLocation: '',
+                programFaqsJson: '',
+                updatesJson: '',
+                updatesJsonError: '',
+                updateCards: [],
+                loadDetail(d) {
+                    this.$refs.pageForm.querySelectorAll('input[type=file]').forEach((input) => {
+                        input.value = '';
+                    });
+                    this.programId = d.program_id ?? null;
+                    this.slug = d.slug ?? '';
+                    this.code = d.code ?? '';
+                    this.title = d.title ?? '';
+                    this.bannerSubtitle = d.banner_subtitle ?? '';
+                    this.bannerImagePreview = this.imageUrl(d.banner_image || 'images/nsc-people.jpg');
+                    this.overview = d.overview ?? '';
+                    this.majorsCalloutTitle = d.majors_callout_title ?? '';
+                    this.majors = Array.isArray(d.majors) ? d.majors.map((major, majorIndex) => ({
+                        _key: `saved-major-${majorIndex}`,
+                        title: major.title ?? '',
+                        description: major.description ?? '',
+                        faqs: Array.isArray(major.faqs) ? major.faqs.map((faq, faqIndex) => ({
+                            _key: `saved-faq-${majorIndex}-${faqIndex}`,
+                            question: faq.question ?? '',
+                            intro: typeof faq.intro === 'string' && faq.intro !== '' ? faq.intro : (faq.answer ?? ''),
+                            bulletsInput: Array.isArray(faq.bullets) ? faq.bullets.join('\n') : '',
+                            ...(typeof faq.answer === 'string' ? { answer: faq.answer } : {}),
+                        })) : [],
+                    })) : [];
+                    this.headName = d.head_name ?? '';
+                    this.headRole = d.head_role ?? '';
+                    this.headPhotoPreview = this.imageUrl(d.head_photo || 'images/placeholder.png');
+                    this.contactEmail = d.contact_email ?? '';
+                    this.contactPhone = d.contact_phone ?? '';
+                    this.contactLocation = d.contact_location ?? '';
+                    this.programFaqsJson = d.program_faqs ? JSON.stringify(d.program_faqs, null, 2) : '';
+                    this.updateCards = Array.isArray(d.updates) ? d.updates : [];
+                    this.updatesJson = JSON.stringify(this.updateCards.map(({ image, ...update }) => update), null, 2);
+                    this.updatesJsonError = '';
+                    window.scrollTo({ top: this.$el.offsetTop - 24, behavior: 'smooth' });
+                },
+                addMajor() {
+                    this.majors.push({
+                        _key: `new-major-${this.nextMajorKey++}`,
+                        title: '',
+                        description: '',
+                        faqs: [],
+                    });
+                },
+                moveMajor(index, direction) {
+                    const targetIndex = index + direction;
+                    if (targetIndex < 0 || targetIndex >= this.majors.length) {
+                        return;
+                    }
+
+                    this.majors.splice(targetIndex, 0, this.majors.splice(index, 1)[0]);
+                },
+                removeMajor(index) {
+                    this.majors.splice(index, 1);
+                },
+                addMajorFaq(majorIndex) {
+                    this.majors[majorIndex].faqs.push({
+                        _key: `new-faq-${this.nextFaqKey++}`,
+                        question: '',
+                        intro: '',
+                        bulletsInput: '',
+                    });
+                },
+                moveMajorFaq(majorIndex, faqIndex, direction) {
+                    const faqs = this.majors[majorIndex].faqs;
+                    const targetIndex = faqIndex + direction;
+                    if (targetIndex < 0 || targetIndex >= faqs.length) {
+                        return;
+                    }
+
+                    faqs.splice(targetIndex, 0, faqs.splice(faqIndex, 1)[0]);
+                },
+                removeMajorFaq(majorIndex, faqIndex) {
+                    this.majors[majorIndex].faqs.splice(faqIndex, 1);
+                },
+                syncLegacyFaqAnswer(faq) {
+                    if (typeof faq.answer === 'string') {
+                        faq.answer = faq.intro;
+                    }
+                },
+                imageUrl(path) {
+                    if (!path) {
+                        return null;
+                    }
+
+                    return /^https?:\/\//i.test(path) ? path : this.imageBaseUrl + path.replace(/^\/+/, '');
+                },
+                syncUpdateCards() {
+                    this.updatesJsonError = '';
+                    let updates;
+
+                    try {
+                        updates = JSON.parse(this.updatesJson || '[]');
+                    } catch (error) {
+                        this.updateCards = [];
+                        if (!(error instanceof SyntaxError)) {
+                            throw error;
+                        }
+
+                        this.updatesJsonError = 'Enter a valid JSON array before uploading update images.';
+                        return;
+                    }
+
+                    if (!Array.isArray(updates) || !updates.every(update => update && typeof update === 'object' && !Array.isArray(update))) {
+                        this.updateCards = [];
+                        this.updatesJsonError = 'Program updates must be a JSON array of update objects.';
+                        return;
+                    }
+
+                    this.updateCards = updates.map((update, index) => ({
+                        ...update,
+                        image: this.updateCards[index]?.image ?? null,
+                    }));
+                }
+            }"
+            class="grid grid-cols-1 lg:grid-cols-12 gap-8"
+        >
+            <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-900 mb-1">Manage Program Page</h2>
+                <p class="text-xs text-slate-500 mb-5">Select a program to edit its page details, program head, contact information, majors, FAQs, and updates. NSC program codes include BSIT, BSOA, BSHM, BSED, BEED, and PTCP.</p>
+
+                <form x-ref="pageForm" :action="actionUrl" method="POST" enctype="multipart/form-data" class="space-y-4">
+                    @csrf
+                    <input type="hidden" name="program_id" :value="programId">
+                    <input type="hidden" name="majors_submitted" value="1">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">URL Slug</label>
+                            <input type="text" name="slug" x-model="slug" required placeholder="bsit" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Program Code</label>
+                            <input type="text" name="code" x-model="code" required placeholder="BSIT" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Program Banner Image</label>
+                            <input type="file" name="banner_image" accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-[#0b381b] hover:file:bg-emerald-100">
+                            <p class="mt-1 text-[11px] text-slate-500">Leave blank to keep the current image.</p>
+                            <template x-if="bannerImagePreview">
+                                <img :src="bannerImagePreview" alt="Current program banner" onerror="this.onerror=null;this.src='{{ asset('images/nsc-people.jpg') }}'" class="mt-2 h-16 w-28 rounded-lg object-cover ring-1 ring-slate-200">
+                            </template>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Full Program Title</label>
+                        <input type="text" name="title" x-model="title" required class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Banner Subtitle</label>
+                        <input type="text" name="banner_subtitle" x-model="bannerSubtitle" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Program Overview</label>
+                        <textarea name="overview" x-model="overview" rows="3" required class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]"></textarea>
+                    </div>
+
+                    <div>
+                        <div>
+                            <label class="mb-1 block text-xs font-semibold text-slate-700">Majors Callout Heading</label>
+                            <input type="text" name="majors_callout_title" x-model="majorsCalloutTitle" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                    </div>
+
+                    <section class="space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-[#0b381b]">Majors &amp; Specializations</h3>
+                                <p class="mt-1 text-xs text-slate-500">Build each major and its expandable questions without editing JSON.</p>
+                            </div>
+                            <button type="button" @click="addMajor()" class="rounded-lg bg-amber-300 px-3 py-2 text-xs font-bold text-slate-900 hover:bg-amber-400">
+                                + Add Major
+                            </button>
+                        </div>
+
+                        <p x-show="majors.length === 0" class="rounded-lg border border-dashed border-slate-300 bg-white p-4 text-center text-xs text-slate-500">
+                            No majors added yet. Use “Add Major” to create one.
+                        </p>
+
+                        <template x-for="(major, majorIndex) in majors" :key="major._key">
+                            <article class="space-y-4 rounded-xl border border-[#0b381b]/20 bg-white p-4 shadow-xs">
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                                    <h4 class="text-sm font-extrabold text-[#0b381b]" x-text="`Major ${majorIndex + 1}`"></h4>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <button type="button" @click="moveMajor(majorIndex, -1)" :disabled="majorIndex === 0" :aria-label="`Move major ${majorIndex + 1} up`" class="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40">Move up</button>
+                                        <button type="button" @click="moveMajor(majorIndex, 1)" :disabled="majorIndex === majors.length - 1" :aria-label="`Move major ${majorIndex + 1} down`" class="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40">Move down</button>
+                                        <button type="button" @click="removeMajor(majorIndex)" :aria-label="`Remove major ${majorIndex + 1}`" class="rounded-md px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-50">Remove major</button>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="mb-1 block text-xs font-semibold text-slate-700">Major Title</label>
+                                    <input type="text" :name="`majors[${majorIndex}][title]`" x-model="major.title" required placeholder="Major in Human Resource Management" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                                </div>
+
+                                <div>
+                                    <label class="mb-1 block text-xs font-semibold text-slate-700">Major Description</label>
+                                    <textarea :name="`majors[${majorIndex}][description]`" x-model="major.description" rows="3" placeholder="Describe this major or specialization." class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]"></textarea>
+                                </div>
+
+                                <div class="space-y-3 border-t border-slate-200 pt-4">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <h5 class="text-xs font-bold text-slate-800">Questions &amp; Accordions</h5>
+                                        <button type="button" @click="addMajorFaq(majorIndex)" class="rounded-lg border border-[#0b381b]/30 px-3 py-1.5 text-xs font-bold text-[#0b381b] hover:bg-emerald-50">
+                                            + Add Question / Accordion
+                                        </button>
+                                    </div>
+
+                                    <p x-show="major.faqs.length === 0" class="text-xs text-slate-500">No accordion questions added to this major.</p>
+
+                                    <template x-for="(faq, faqIndex) in major.faqs" :key="faq._key">
+                                        <div class="space-y-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+                                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                                <h6 class="text-xs font-bold text-[#0b381b]" x-text="`Question ${faqIndex + 1}`"></h6>
+                                                <div class="flex items-center gap-2">
+                                                    <button type="button" @click="moveMajorFaq(majorIndex, faqIndex, -1)" :disabled="faqIndex === 0" :aria-label="`Move question ${faqIndex + 1} up`" class="rounded-md border border-slate-300 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-white disabled:cursor-not-allowed disabled:opacity-40">Move up</button>
+                                                    <button type="button" @click="moveMajorFaq(majorIndex, faqIndex, 1)" :disabled="faqIndex === major.faqs.length - 1" :aria-label="`Move question ${faqIndex + 1} down`" class="rounded-md border border-slate-300 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-white disabled:cursor-not-allowed disabled:opacity-40">Move down</button>
+                                                    <button type="button" @click="removeMajorFaq(majorIndex, faqIndex)" :aria-label="`Remove question ${faqIndex + 1}`" class="rounded-md px-2 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-50">Remove</button>
+                                                </div>
+                                            </div>
+
+                                            <div>
+                                                <label class="mb-1 block text-xs font-semibold text-slate-700">Question / Header</label>
+                                                <input type="text" :name="`majors[${majorIndex}][faqs][${faqIndex}][question]`" x-model="faq.question" required placeholder="What are the core subjects covered in this program?" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                                            </div>
+
+                                            <div>
+                                                <label class="mb-1 block text-xs font-semibold text-slate-700">Introductory Text <span class="font-normal text-slate-500">(optional)</span></label>
+                                                <textarea :name="`majors[${majorIndex}][faqs][${faqIndex}][intro]`" x-model="faq.intro" @input="syncLegacyFaqAnswer(faq)" rows="2" placeholder="Core subjects typically include:" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]"></textarea>
+                                            </div>
+
+                                            <div>
+                                                <label class="mb-1 block text-xs font-semibold text-slate-700">Bulleted List Items <span class="font-normal text-slate-500">(one item per line)</span></label>
+                                                <textarea :name="`majors[${majorIndex}][faqs][${faqIndex}][bullets_input]`" x-model="faq.bulletsInput" rows="4" placeholder="Human Resource Management&#10;Organizational Behavior&#10;Labor and Employment Law" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]"></textarea>
+                                            </div>
+
+                                            <template x-if="typeof faq.answer === 'string'">
+                                                <input type="hidden" :name="`majors[${majorIndex}][faqs][${faqIndex}][answer]`" :value="faq.answer">
+                                            </template>
+                                        </div>
+                                    </template>
+                                </div>
+                            </article>
+                        </template>
+                    </section>
+
+                    <div class="border-t border-slate-200 pt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Program Head Name</label>
+                            <input type="text" name="head_name" x-model="headName" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Program Head Role</label>
+                            <input type="text" name="head_role" x-model="headRole" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Program Head Photo</label>
+                            <input type="file" name="head_photo" accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-[#0b381b] hover:file:bg-emerald-100">
+                            <p class="mt-1 text-[11px] text-slate-500">Leave blank to keep the current image.</p>
+                            <template x-if="headPhotoPreview">
+                                <img :src="headPhotoPreview" alt="Current NSC program head" onerror="this.onerror=null;this.src='{{ asset('images/placeholder.png') }}'" class="mt-2 h-16 w-16 rounded-lg object-cover ring-1 ring-slate-200">
+                            </template>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Email</label>
+                            <input type="email" name="contact_email" x-model="contactEmail" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Phone</label>
+                            <input type="text" name="contact_phone" x-model="contactPhone" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Office Location</label>
+                            <input type="text" name="contact_location" x-model="contactLocation" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#0b381b] focus:ring-[#0b381b]">
+                        </div>
+                    </div>
+
+                    <details class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/70 space-y-3">
+                        <summary class="text-xs font-bold text-[#0b381b] cursor-pointer">Advanced: Program Details FAQs &amp; Updates (JSON)</summary>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Program Details Accordions JSON (`[{"question":"...","answer":"..."}]`)</label>
+                            <textarea name="program_faqs_json" x-model="programFaqsJson" rows="3" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono bg-white"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Program Updates Cards JSON (`[{"badge":"Event","title":"...","author":"...","date":"...","excerpt":"..."}]`)</label>
+                            <textarea name="updates_json" x-model="updatesJson" @input="syncUpdateCards()" rows="4" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono bg-white"></textarea>
+                            <p x-show="updatesJsonError" x-text="updatesJsonError" role="alert" class="mt-1 text-[11px] font-medium text-red-700"></p>
+                        </div>
+                        <div x-show="updateCards.length" class="space-y-3">
+                            <p class="text-[11px] font-semibold text-slate-700">Update Card Images</p>
+                            <template x-for="(update, index) in updateCards" :key="(programId ?? 'new') + '-' + index">
+                                <div class="rounded-lg border border-slate-200 bg-white p-3">
+                                    <label class="mb-1 block text-[11px] font-semibold text-slate-700" x-text="`Update ${index + 1}: ${update.title || 'Program update'}`"></label>
+                                    <input type="file" :name="`update_images[${index}]`" accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-[#0b381b] hover:file:bg-emerald-100">
+                                    <template x-if="update.image">
+                                        <img :src="imageUrl(update.image)" alt="Current update image" onerror="this.onerror=null;this.src='{{ asset('images/placeholder.png') }}'" class="mt-2 h-12 w-20 rounded-lg object-cover ring-1 ring-slate-200">
+                                    </template>
+                                    <p class="mt-1 text-[11px] text-slate-500" x-text="update.image ? 'A current image is saved. Upload a new image to replace it.' : 'No image uploaded yet; the page will use the NSC fallback image.'"></p>
+                                </div>
+                            </template>
+                        </div>
+                    </details>
+
+                    <button type="submit" class="w-full py-2.5 bg-[#0b381b] text-white text-sm font-semibold rounded-lg hover:bg-emerald-900 transition cursor-pointer">
+                        Save Program Page Details
+                    </button>
+                </form>
+            </div>
+
+            <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-xs border border-slate-200 h-fit">
+                <h2 class="text-xl font-bold text-slate-900 mb-4">Program Pages ({{ $programDetails->count() }})</h2>
+                <div class="space-y-3">
+                    @forelse($programDetails as $pd)
+                        <div class="flex items-center justify-between gap-3 p-3 border border-slate-200 rounded-xl hover:bg-slate-50">
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-[#0b381b]">{{ $pd->code }}</span>
+                                <h3 class="text-sm font-bold text-slate-900 mt-1 truncate">{{ $pd->title }}</h3>
+                                <a href="{{ route('programs.show', $pd->slug) }}" target="_blank" class="text-xs text-[#0b381b] hover:underline">/programs/{{ $pd->slug }}</a>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" @click='loadDetail(@json($pd))' class="text-xs font-semibold text-[#0b381b] hover:bg-emerald-50 px-2.5 py-1.5 rounded-lg cursor-pointer">
+                                    Edit Page Details
+                                </button>
+                                <form action="{{ route('program-details.destroy', $pd) }}" method="POST" onsubmit="return confirm('Delete this program detail record?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-xs font-semibold text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-lg cursor-pointer">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @empty
+                        <p class="text-sm text-slate-500 py-4 text-center">No dedicated program pages saved yet.</p>
                     @endforelse
                 </div>
             </div>

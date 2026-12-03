@@ -16,8 +16,17 @@ class AdminTestController extends Controller
 {
     public function index(): View
     {
+        $programs = Program::query()
+            ->with('programDetail')
+            ->latest()
+            ->get();
+
+        foreach ($programs as $program) {
+            $program->ensureProgramDetail();
+        }
+
         return view('admin-test', [
-            'programs' => Program::latest()->get(),
+            'programs' => $programs,
             'basicEducationLevels' => BasicEducationLevel::query()->orderBy('stage')->orderBy('sort_order')->orderBy('id')->get(),
             'seniorHighTracks' => SeniorHighTrack::query()->orderBy('category')->orderBy('sort_order')->orderBy('id')->get(),
             'newsItems' => NewsItem::latest()->get(),

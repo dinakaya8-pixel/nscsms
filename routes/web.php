@@ -13,6 +13,7 @@ use App\Http\Controllers\OfficeDirectoryController;
 use App\Http\Controllers\OsasOrganizationController;
 use App\Http\Controllers\OsasProfileController;
 use App\Http\Controllers\OsasServiceCardController;
+use App\Http\Controllers\ProgramDetailController;
 use App\Http\Controllers\ScholarshipController;
 use App\Http\Controllers\SeniorHighTrackController;
 use App\Models\BoardMember;
@@ -98,3 +99,8 @@ Route::delete('/osas-organizations/{osasOrganization}', [OsasOrganizationControl
 Route::post('/osas-service-cards', [OsasServiceCardController::class, 'store'])->name('osas-service-cards.store');
 Route::put('/osas-service-cards/{osasServiceCard}', [OsasServiceCardController::class, 'update'])->name('osas-service-cards.update');
 Route::delete('/osas-service-cards/{osasServiceCard}', [OsasServiceCardController::class, 'destroy'])->name('osas-service-cards.destroy');
+
+// Program Details Routes
+Route::get('/programs/{slug}', [ProgramDetailController::class, 'show'])->name('programs.show');
+Route::post('/program-details', [ProgramDetailController::class, 'save'])->name('program-details.save');
+Route::delete('/program-details/{programDetail}', [ProgramDetailController::class, 'destroy'])->name('program-details.destroy');

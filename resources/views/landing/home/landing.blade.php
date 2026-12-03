@@ -176,7 +176,7 @@
                     </span>
                     <h2 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Programs Offered</h2>
                     <p class="mt-2 max-w-xl text-sm text-slate-600 sm:text-base">
-                        Explore Basic Education, College degree programs, and unit-earner offerings.
+                        Explore Basic Education, College degree programs, and the Professional Teaching Certificate Program (PTCP).
                     </p>
                 </div>
 
@@ -197,10 +197,10 @@
                             'emptyMessage' => 'No college degree programs are currently available.',
                         ],
                         [
-                            'title' => 'Unit Earner Programs',
+                            'title' => 'Professional Teaching Certificate Program (PTCP)',
                             'tab' => 'academics-unit-earner',
                             'programs' => $unitEarnerPrograms,
-                            'emptyMessage' => 'No unit-earner programs are currently available.',
+                            'emptyMessage' => 'No PTCP programs are currently available.',
                         ],
                     ] as $programGroup)
                         <div
@@ -228,8 +228,20 @@
 
                             <div x-ref="slider" class="flex snap-x snap-mandatory gap-6 overflow-x-auto px-1 py-4 scroll-smooth no-scrollbar">
                                 @forelse($programGroup['programs'] as $program)
+                                    @php
+                                        $programSlug = $program->programDetail?->slug ?: \Illuminate\Support\Str::slug($program->code ?: $program->title);
+                                        $imagePath = $program->image_path ?: 'images/placeholder.png';
+                                        $externalImageExtension = strtolower(pathinfo((string) parse_url($imagePath, PHP_URL_PATH), PATHINFO_EXTENSION));
+                                        $isExternalImage = \Illuminate\Support\Str::startsWith($imagePath, ['http://', 'https://'])
+                                            && in_array($externalImageExtension, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif'], true);
+                                        $imageExists = $isExternalImage
+                                            || (\Illuminate\Support\Str::startsWith($imagePath, 'storage/')
+                                                ? \Illuminate\Support\Facades\Storage::disk('public')->exists(\Illuminate\Support\Str::after($imagePath, 'storage/'))
+                                                : \Illuminate\Support\Facades\File::exists(public_path($imagePath)));
+                                        $programImage = $imageExists ? ($isExternalImage ? $imagePath : asset($imagePath)) : asset('images/placeholder.png');
+                                    @endphp
                                     <article class="program-card group relative flex h-[420px] w-[85%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-2xl bg-slate-900 p-6 shadow-lg transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-[1.03] hover:shadow-2xl hover:shadow-emerald-950/30 sm:w-[320px] lg:w-[350px]">
-                                        <img src="{{ asset($program->image_path) }}" alt="{{ $program->code }}" class="absolute inset-0 h-full w-full object-cover opacity-70 transition duration-500 group-hover:scale-105">
+                                        <img src="{{ $programImage }}" alt="{{ $program->code }}" onerror="this.onerror=null;this.src='{{ asset('images/placeholder.png') }}'" class="absolute inset-0 h-full w-full object-cover opacity-70 transition duration-500 group-hover:scale-105">
                                         <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
                                         <div class="relative z-10">
                                             <span class="mb-3 inline-block rounded-md border border-white/20 bg-black/40 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
@@ -237,8 +249,8 @@
                                             </span>
                                             <h4 class="mb-2 text-xl font-bold leading-snug text-white">{{ $program->title }}</h4>
                                             <p class="mb-4 line-clamp-3 text-xs text-slate-200">{{ $program->description }}</p>
-                                            <a href="#programs" @click.prevent="activeTab = '{{ $programGroup['tab'] }}'; window.scrollTo({top: 0, behavior: 'smooth'})" class="inline-flex items-center text-xs font-semibold text-amber-300 transition hover:text-white">
-                                                Explore Program &rarr;
+                                            <a href="{{ route('programs.show', $programSlug) }}" class="inline-flex items-center text-xs font-semibold text-amber-300 transition hover:text-white">
+                                                View Program Page &rarr;
                                             </a>
                                         </div>
                                     </article>

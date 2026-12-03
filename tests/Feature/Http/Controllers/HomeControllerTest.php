@@ -76,7 +76,7 @@ class HomeControllerTest extends TestCase
             ->assertSee('Science, Technology, Engineering, Mathematics (STEM)')
             ->assertSee('Agriculture')
             ->assertSee('College Degree Programs')
-            ->assertSee('Unit Earner Programs')
+            ->assertSee('Professional Teaching Certificate Program (PTCP)')
             ->assertSee("activeTab = 'academics-basic-education'", false)
             ->assertViewHas('basicEducationLevels', fn (EloquentCollection $levels): bool => $levels->count() === 2)
             ->assertViewHas('seniorHighTracks', fn (EloquentCollection $tracks): bool => $tracks->count() === 2);
@@ -86,8 +86,8 @@ class HomeControllerTest extends TestCase
     {
         $ptcpByCode = Program::create([
             'code' => 'ptcp',
-            'title' => 'Professional Teacher Certificate',
-            'description' => 'A unit earner program.',
+            'title' => 'Professional Teaching Certificate Program (PTCP)',
+            'description' => 'A PTCP certification program.',
             'image_path' => 'images/ptcp.jpg',
         ]);
 
@@ -112,7 +112,7 @@ class HomeControllerTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('College Degree Programs')
-            ->assertSee('Unit Earner Program')
+            ->assertSee('Professional Teaching Certificate Program (PTCP)')
             ->assertDontSee('/admin-test/programs', false)
             ->assertViewHas('unitEarnerPrograms', function (EloquentCollection $programs) use ($expectedUnitEarnerIds): bool {
                 $programIds = $programs->modelKeys();
@@ -132,8 +132,23 @@ class HomeControllerTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('No college degree programs are currently available.')
-            ->assertSee('The PTCP program is not currently listed.')
+            ->assertSee('The Professional Teaching Certificate Program (PTCP) is not currently listed.')
             ->assertViewHas('unitEarnerPrograms', fn (EloquentCollection $programs): bool => $programs->isEmpty());
+    }
+
+    public function test_program_cards_link_to_their_dedicated_pages(): void
+    {
+        Program::create([
+            'code' => 'BSIT',
+            'title' => 'Bachelor of Science in Information Technology',
+            'description' => 'Information technology program.',
+            'image_path' => 'images/program-bsit.jpg',
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee(route('programs.show', 'bsit'), false)
+            ->assertSee('View Program Page');
     }
 
     public function test_landing_page_passes_academic_calendar_events_to_the_calendar_view(): void

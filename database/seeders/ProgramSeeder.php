@@ -46,17 +46,18 @@ class ProgramSeeder extends Seeder
             [
                 'code' => 'PTCP',
                 'title' => 'Professional Teaching Certificate Program (PTCP)',
-                'description' => 'Professional teaching coursework offered through the PTCP unit earner program.',
+                'description' => 'Professional Teaching Certificate Program (PTCP) coursework offered by Northern Samar Colleges (NSC).',
                 'image_path' => 'images/program-ptcp.png',
             ],
         ];
 
         foreach ($programs as $program) {
             if ($program['code'] === 'PTCP') {
-                Program::updateOrCreate(
-                    ['code' => $program['code']],
-                    ['image_path' => $program['image_path']],
-                );
+                $ptcpProgram = Program::firstOrCreate(['code' => $program['code']], $program);
+
+                if (! $ptcpProgram->wasRecentlyCreated) {
+                    $ptcpProgram->update(['image_path' => $program['image_path']]);
+                }
 
                 continue;
             }

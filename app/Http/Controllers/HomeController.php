@@ -13,7 +13,7 @@ class HomeController extends Controller
 {
     public function index(): View
     {
-        $programs = Program::query()->get();
+        $programs = Program::query()->with('programDetail')->get();
         $basicEducationLevels = BasicEducationLevel::query()
             ->orderBy('sort_order')
             ->orderBy('id')

@@ -27,15 +27,15 @@
 
         <div x-show="activeTab === 'academics-unit-earner'" x-cloak x-transition.opacity.duration.300ms class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
             <x-page-banner
-                badge="College"
-                title="Unit Earner Program"
-                subtitle="Explore the PTCP program offered by Northern Samar Colleges."
+                badge="PTCP"
+                title="Professional Teaching Certificate Program (PTCP)"
+                subtitle="Explore the Professional Teaching Certificate Program offered by Northern Samar Colleges (NSC)."
                 image="images/graduation-pic.jpg"
             />
 
             @include('landing.academics.program-grid', [
                 'programs' => $unitEarnerPrograms,
-                'emptyMessage' => 'The PTCP program is not currently listed.',
+                'emptyMessage' => 'The Professional Teaching Certificate Program (PTCP) is not currently listed.',
             ])
         </div>
 
