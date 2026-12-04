@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
@@ -25,6 +26,17 @@ class Program extends Model
     public function programDetail(): HasOne
     {
         return $this->hasOne(ProgramDetail::class);
+    }
+
+    public function courseGuideOptions(): BelongsToMany
+    {
+        return $this->belongsToMany(CourseGuideOption::class);
+    }
+
+    public function isUnitEarnerProgram(): bool
+    {
+        return mb_strtolower(trim($this->code)) === 'ptcp'
+            || str_contains(mb_strtolower($this->title), 'ptcp');
     }
 
     public function ensureProgramDetail(): ProgramDetail

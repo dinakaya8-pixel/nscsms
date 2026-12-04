@@ -5,6 +5,7 @@ use App\Http\Controllers\AccreditationController;
 use App\Http\Controllers\AdminTestController;
 use App\Http\Controllers\BasicEducationLevelController;
 use App\Http\Controllers\BoardMemberController;
+use App\Http\Controllers\CourseGuideOptionController;
 use App\Http\Controllers\EmergencyContactController;
 use App\Http\Controllers\EmergencyProcedureController;
 use App\Http\Controllers\EnrollmentFaqController;
@@ -38,6 +39,10 @@ Route::delete('/admin-test/basic-education-levels/{basicEducationLevel}', [Basic
 Route::post('/admin-test/senior-high-tracks', [SeniorHighTrackController::class, 'store'])->name('admin.senior-high-tracks.store');
 Route::put('/admin-test/senior-high-tracks/{seniorHighTrack}', [SeniorHighTrackController::class, 'update'])->name('admin.senior-high-tracks.update');
 Route::delete('/admin-test/senior-high-tracks/{seniorHighTrack}', [SeniorHighTrackController::class, 'destroy'])->name('admin.senior-high-tracks.destroy');
+
+Route::post('/course-guide-options', [CourseGuideOptionController::class, 'store'])->name('course-guide-options.store');
+Route::put('/course-guide-options/{courseGuideOption}', [CourseGuideOptionController::class, 'update'])->name('course-guide-options.update');
+Route::delete('/course-guide-options/{courseGuideOption}', [CourseGuideOptionController::class, 'destroy'])->name('course-guide-options.destroy');
 
 Route::post('/admin-test/news', [AdminTestController::class, 'storeNews'])->name('admin.news.store');
 Route::put('/admin-test/news/{newsItem}', [AdminTestController::class, 'updateNews'])->name('admin.news.update');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Accreditation;
 use App\Models\BasicEducationLevel;
+use App\Models\CourseGuideOption;
 use App\Models\NewsItem;
 use App\Models\Program;
 use App\Models\SeniorHighTrack;
@@ -24,9 +25,18 @@ class AdminTestController extends Controller
         foreach ($programs as $program) {
             $program->ensureProgramDetail();
         }
+        $courseGuidePrograms = $programs->reject(
+            static fn (Program $program): bool => $program->isUnitEarnerProgram(),
+        );
 
         return view('admin-test', [
             'programs' => $programs,
+            'courseGuidePrograms' => $courseGuidePrograms,
+            'courseGuideOptions' => CourseGuideOption::query()
+                ->with('programs')
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get(),
             'basicEducationLevels' => BasicEducationLevel::query()->orderBy('stage')->orderBy('sort_order')->orderBy('id')->get(),
             'seniorHighTracks' => SeniorHighTrack::query()->orderBy('category')->orderBy('sort_order')->orderBy('id')->get(),
             'newsItems' => NewsItem::latest()->get(),

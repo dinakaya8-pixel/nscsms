@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Accreditation;
 use App\Models\BasicEducationLevel;
+use App\Models\CourseGuideOption;
 use App\Models\NewsItem;
 use App\Models\Program;
 use App\Models\SeniorHighTrack;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -22,15 +24,41 @@ class HomeController extends Controller
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get();
-        $isUnitEarnerProgram = static function (Program $program): bool {
-            return mb_strtolower(trim($program->code)) === 'ptcp'
-                || str_contains(mb_strtolower($program->title), 'ptcp');
-        };
+        $baccalaureatePrograms = $programs->reject(
+            static fn (Program $program): bool => $program->isUnitEarnerProgram(),
+        );
+        $courseGuideOptions = CourseGuideOption::query()
+            ->with('programs.programDetail')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(static function (CourseGuideOption $option): array {
+                $optionPrograms = $option->programs
+                    ->reject(static fn (Program $program): bool => $program->isUnitEarnerProgram())
+                    ->map(static fn (Program $program): array => [
+                        'code' => $program->code,
+                        'slug' => $program->programDetail?->slug ?: Str::slug($program->code ?: $program->title),
+                        'title' => $program->title,
+                        'description' => $program->description,
+                    ])
+                    ->values();
+
+                return [
+                    'id' => $option->id,
+                    'title' => $option->title,
+                    'description' => $option->description,
+                    'programs' => $optionPrograms,
+                ];
+            })
+            ->values();
 
         return view('landing', [ // or 'welcome', depending on what your view file is named
             'programs' => $programs,
-            'baccalaureatePrograms' => $programs->reject($isUnitEarnerProgram),
-            'unitEarnerPrograms' => $programs->filter($isUnitEarnerProgram),
+            'baccalaureatePrograms' => $baccalaureatePrograms,
+            'unitEarnerPrograms' => $programs->filter(
+                static fn (Program $program): bool => $program->isUnitEarnerProgram(),
+            ),
+            'courseGuideOptions' => $courseGuideOptions,
             'basicEducationLevels' => $basicEducationLevels,
             'seniorHighTracks' => $seniorHighTracks,
             'featuredNews' => NewsItem::where('is_featured', true)->latest()->first(),

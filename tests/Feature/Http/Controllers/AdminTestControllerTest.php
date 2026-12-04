@@ -9,6 +9,7 @@ use App\Models\EmergencyProcedure;
 use App\Models\NewsItem;
 use App\Models\Program;
 use App\Models\SeniorHighTrack;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -62,6 +63,33 @@ class AdminTestControllerTest extends TestCase
             ->assertSee('STEM')
             ->assertSee(route('admin.basic-education-levels.store'), false)
             ->assertSee(route('admin.senior-high-tracks.store'), false);
+    }
+
+    public function test_admin_dashboard_offers_only_degree_programs_for_course_guide_selections(): void
+    {
+        $degreeProgram = Program::create([
+            'code' => 'BSIT',
+            'title' => 'Information Technology',
+            'description' => 'Technology program',
+            'image_path' => 'images/program-bsit.jpg',
+        ]);
+        $ptcpProgram = Program::create([
+            'code' => 'PTCP',
+            'title' => 'Professional Teaching Certificate Program (PTCP)',
+            'description' => 'Teaching coursework',
+            'image_path' => 'images/program-ptcp.png',
+        ]);
+
+        $this->get(route('admin.test'))
+            ->assertOk()
+            ->assertSee('Manage Course Guide Selections')
+            ->assertSee(route('course-guide-options.store'), false)
+            ->assertSee('name="program_ids[]"', false)
+            ->assertViewHas('courseGuidePrograms', function (EloquentCollection $courseGuidePrograms) use ($degreeProgram): bool {
+                $this->assertSame([$degreeProgram->id], $courseGuidePrograms->modelKeys());
+
+                return true;
+            });
     }
 
     public function test_admin_dashboard_renders_board_member_form_with_alpine_and_store_action(): void

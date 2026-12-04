@@ -5,12 +5,14 @@ namespace Tests\Feature\Http\Controllers;
 use App\Models\AcademicCalendarEvent;
 use App\Models\Accreditation;
 use App\Models\BasicEducationLevel;
+use App\Models\CourseGuideOption;
 use App\Models\EmergencyContact;
 use App\Models\EmergencyProcedure;
 use App\Models\Program;
 use App\Models\SeniorHighTrack;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Tests\TestCase;
 
 class HomeControllerTest extends TestCase
@@ -149,6 +151,65 @@ class HomeControllerTest extends TestCase
             ->assertOk()
             ->assertSee(route('programs.show', 'bsit'), false)
             ->assertSee('View Program Page');
+    }
+
+    public function test_course_guide_recommendations_use_database_programs_and_exclude_ptcp(): void
+    {
+        $baccalaureateProgram = Program::create([
+            'code' => 'BSCUSTOM',
+            'title' => 'Custom Technology Degree',
+            'description' => 'A degree focused on information technology.',
+            'image_path' => 'images/custom.jpg',
+        ]);
+        $ptcpProgram = Program::create([
+            'code' => 'PTCP',
+            'title' => 'Professional Teaching Certificate Program (PTCP)',
+            'description' => 'Professional teaching coursework.',
+            'image_path' => 'images/ptcp.jpg',
+        ]);
+        $option = CourseGuideOption::create([
+            'title' => 'Custom interest area',
+            'description' => 'A custom selection option.',
+            'sort_order' => 1,
+        ]);
+        $option->programs()->sync([$baccalaureateProgram->id, $ptcpProgram->id]);
+
+        $response = $this->get('/');
+
+        $response->assertOk()
+            ->assertSee('interestAreas:', false)
+            ->assertSee('BSCUSTOM')
+            ->assertSee('Custom Technology Degree')
+            ->assertSee(route('programs.show', 'bscustom'), false)
+            ->assertViewHas('courseGuideOptions', function (Collection $courseGuideOptions): bool {
+                $this->assertSame(['Custom interest area'], $courseGuideOptions->pluck('title')->all());
+                $this->assertSame(
+                    ['BSCUSTOM'],
+                    collect($courseGuideOptions->first()['programs'])->pluck('code')->all(),
+                );
+
+                return true;
+            });
+    }
+
+    public function test_course_guide_is_rendered_once_inside_the_admissions_tab(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $this->assertSame(1, substr_count($response->getContent(), 'id="course-guide"'));
+    }
+
+    public function test_enrollment_process_documents_and_faqs_are_rendered_once(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $page = $response->getContent();
+
+        $this->assertSame(1, substr_count($page, 'Enrollment Process'));
+        $this->assertSame(1, substr_count($page, 'Enrollment Documents'));
+        $this->assertSame(1, substr_count($page, 'Frequently Asked Questions'));
     }
 
     public function test_landing_page_passes_academic_calendar_events_to_the_calendar_view(): void
