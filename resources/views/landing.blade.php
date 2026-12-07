@@ -7,7 +7,32 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen" x-data="{ mobileMenuOpen: false, openDropdown: null, activeTab: 'home' }">
+<body
+    class="bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen"
+    x-data="{ mobileMenuOpen: false, openDropdown: null, activeTab: 'home' }"
+    x-init="
+        const tabFromUrl = new URLSearchParams(window.location.search).get('tab');
+        const isKnownTab = Array.from(document.querySelectorAll('[x-show]')).some(
+            (element) => element.getAttribute('x-show') === `activeTab === '${tabFromUrl}'`
+        );
+
+        if (isKnownTab) {
+            activeTab = tabFromUrl;
+        }
+
+        $watch('activeTab', (tab) => {
+            const url = new URL(window.location.href);
+
+            if (tab === 'home') {
+                url.searchParams.delete('tab');
+            } else {
+                url.searchParams.set('tab', tab);
+            }
+
+            window.history.replaceState(null, '', url);
+        });
+    "
+>
 
     @include('landing.layout.header')
 

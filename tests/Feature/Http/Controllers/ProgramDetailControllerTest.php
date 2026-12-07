@@ -62,7 +62,9 @@ class ProgramDetailControllerTest extends TestCase
         $this->get(route('programs.show', 'bsoa'))
             ->assertOk()
             ->assertSee('Bachelor of Science in Office Administration')
-            ->assertSee('Office administration program.');
+            ->assertSee('Office administration program.')
+            ->assertSee('href="' . url('/?tab=academics-programs') . '"', false)
+            ->assertSee('Back to Programs');
 
         $this->assertDatabaseHas('program_details', [
             'program_id' => $program->id,

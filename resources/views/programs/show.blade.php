@@ -39,11 +39,11 @@
     <!-- Top Return Bar -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
-            <a href="{{ url('/') }}" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#0b381b] hover:text-emerald-900 transition">
+            <a href="{{ url('/?tab=academics-programs') }}" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#0b381b] hover:text-emerald-900 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                 </svg>
-                <span>Back to NSC</span>
+                <span>Back to Programs</span>
             </a>
 
             <span class="text-xs font-extrabold uppercase tracking-widest text-slate-500">
