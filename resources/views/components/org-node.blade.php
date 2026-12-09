@@ -1,6 +1,11 @@
 @props(['node'])
 
-<div x-data="{ expanded: true }" class="flex flex-col items-center">
+<div
+    x-data="{ expanded: true }"
+    data-org-node
+    data-org-node-id="{{ $node->id }}"
+    class="flex flex-col items-center"
+>
     <!-- Member Card: Photo Above Name & Role -->
     <div class="w-48 sm:w-56 bg-white rounded-2xl border border-slate-200 shadow-xs hover:border-[#0b381b]/40 hover:shadow-md transition-all duration-200 p-4 text-center">
         @if($node->photo)
@@ -45,7 +50,18 @@
             <!-- Umbrella Groups Row -->
             <div class="flex items-start justify-center gap-6 sm:gap-8">
                 @foreach($groupedChildren as $label => $members)
-                    <div class="relative flex flex-col items-center pt-5">
+                    <div
+                        data-branch-group
+                        data-branch-group-id="{{ $node->id }}|{{ trim((string) $label) }}"
+                        class="relative flex flex-col items-center pt-5"
+                    >
+                        @php
+                            $hasNestedMembers = $members->contains(fn($member) => $member->children->isNotEmpty());
+                            $memberListClasses = $hasNestedMembers
+                                ? 'flex items-start justify-center gap-4 sm:gap-5'
+                                : 'flex w-max max-w-[12rem] flex-wrap items-start justify-center gap-4 sm:max-w-[30rem] sm:gap-5 lg:max-w-[44.5rem]';
+                        @endphp
+
                         <!-- Top horizontal connector across umbrella groups -->
                         @if($groupedChildren->count() > 1)
                             <div class="absolute top-0 h-px bg-slate-300
@@ -64,10 +80,10 @@
                                     {{ $label }}
                                 </span>
 
-                                <div class="flex items-start justify-center gap-4 sm:gap-5">
+                                <div class="{{ $memberListClasses }}">
                                     @foreach($members as $child)
-                                        <div class="relative flex flex-col items-center {{ $members->count() > 1 ? 'pt-4' : '' }}">
-                                            @if($members->count() > 1)
+                                        <div data-branch-item class="relative flex flex-col items-center {{ $hasNestedMembers && $members->count() > 1 ? 'pt-4' : '' }}">
+                                            @if($hasNestedMembers && $members->count() > 1)
                                                 <div class="absolute top-0 h-px bg-[#0b381b]/25
                                                     {{ $loop->first ? 'left-1/2 right-0' : ($loop->last ? 'left-0 right-1/2' : 'left-0 right-0') }}">
                                                 </div>
@@ -81,10 +97,10 @@
                             </div>
                         @else
                             <!-- Unlabeled Direct Subordinates -->
-                            <div class="flex items-start justify-center gap-4 sm:gap-6">
+                            <div class="{{ $memberListClasses }}">
                                 @foreach($members as $child)
-                                    <div class="relative flex flex-col items-center {{ $members->count() > 1 ? 'pt-5' : '' }}">
-                                        @if($members->count() > 1)
+                                    <div data-branch-item class="relative flex flex-col items-center {{ $hasNestedMembers && $members->count() > 1 ? 'pt-5' : '' }}">
+                                        @if($hasNestedMembers && $members->count() > 1)
                                             <div class="absolute top-0 h-px bg-slate-300
                                                 {{ $loop->first ? 'left-1/2 right-0' : ($loop->last ? 'left-0 right-1/2' : 'left-0 right-0') }}">
                                             </div>

@@ -1271,15 +1271,11 @@
             <!-- Live Tree Preview in Sandbox -->
             <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
                 <h3 class="text-base font-bold text-slate-900 mb-4">Live Tree Preview</h3>
-                <div class="bg-slate-50 rounded-2xl border border-slate-200 p-6 overflow-x-auto">
+                <div class="bg-slate-50 rounded-2xl border border-slate-200 p-6">
                     @if($boardRoots->isEmpty())
                         <p class="text-xs text-slate-500 text-center py-6">Add a board member above to preview the tree.</p>
                     @else
-                        <div class="min-w-max flex items-start justify-center gap-10 mx-auto">
-                            @foreach($boardRoots as $root)
-                                <x-org-node :node="$root" />
-                            @endforeach
-                        </div>
+                        <x-org-chart :roots="$boardRoots" :members="$allBoardMembers" />
                     @endif
                 </div>
             </div>

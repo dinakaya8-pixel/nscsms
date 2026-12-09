@@ -19,17 +19,13 @@
                     </h2>
                 </div>
 
-                <div class="bg-slate-50/70 rounded-3xl border border-slate-200/90 p-6 sm:p-10 overflow-x-auto">
+                <div class="bg-slate-50/70 rounded-3xl border border-slate-200/90 p-6 sm:p-10">
                     @if($boardRoots->isEmpty())
                         <p class="text-sm text-slate-500 text-center py-10">
                             Organizational chart entries will appear here once added in the admin panel.
                         </p>
                     @else
-                        <div class="min-w-max flex items-start justify-center gap-10 mx-auto">
-                            @foreach($boardRoots as $root)
-                                <x-org-node :node="$root" />
-                            @endforeach
-                        </div>
+                        <x-org-chart :roots="$boardRoots" :members="$allBoardMembers" />
                     @endif
                 </div>
             </div>

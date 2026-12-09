@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call([
+            BoardMemberSeeder::class,
             ProgramSeeder::class,
             CourseGuideOptionSeeder::class,
             BasicEducationSeeder::class,

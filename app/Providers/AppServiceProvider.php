@@ -17,6 +17,7 @@ use App\Models\OsasProfile;
 use App\Models\OsasServiceCard;
 use App\Models\ProgramDetail;
 use App\Models\Scholarship;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -41,11 +42,30 @@ class AppServiceProvider extends ServiceProvider
 
                 $allBoardMembers = BoardMember::orderBy('sort_order')
                     ->orderBy('name')
+                    ->with('parent')
+                    ->withCount('children')
                     ->get();
             } else {
                 $boardRoots = collect();
                 $allBoardMembers = collect();
             }
+
+            $boardCategories = $allBoardMembers
+                ->filter(fn (BoardMember $member): bool => $member->parent_id !== null
+                    && trim((string) $member->group_label) !== '')
+                ->groupBy(fn (BoardMember $member): string => $member->parent_id.'|'
+                    .trim((string) $member->group_label))
+                ->map(function (Collection $members): array {
+                    $firstMember = $members->first();
+
+                    return [
+                        'id' => $firstMember->parent_id.'|'.trim((string) $firstMember->group_label),
+                        'label' => trim((string) $firstMember->group_label),
+                        'parent_name' => $firstMember->parent?->name ?? 'Unknown parent',
+                        'member_count' => $members->count(),
+                    ];
+                })
+                ->values();
 
             // 2. Accreditations & Recognition
             $accreditations = Schema::hasTable('accreditations')
@@ -110,6 +130,7 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with('boardRoots', $boardRoots)
                 ->with('allBoardMembers', $allBoardMembers)
+                ->with('boardCategories', $boardCategories)
                 ->with('accreditations', $accreditations)
                 ->with('offices', $offices)
                 ->with('facilities', $facilities)
