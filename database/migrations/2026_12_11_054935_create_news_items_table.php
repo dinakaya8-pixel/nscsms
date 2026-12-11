@@ -6,26 +6,22 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('news_items', function (Blueprint $table) {
             $table->id();
             $table->string('title');
-            $table->text('excerpt');
-            $table->string('category'); // e.g., Announcement, Community Updates
-            $table->string('image_path');
-            $table->boolean('is_featured')->default(false); // To tell which one goes to the big left card vs right list
-            $table->date('published_date');
+            $table->text('excerpt')->nullable();
+            $table->longText('body')->nullable();
+            $table->string('category')->nullable();
+            $table->string('image_path')->nullable();
+            $table->boolean('is_featured')->default(false);
+            $table->date('published_date')->nullable();
+            $table->date('expires_at')->nullable()->index();
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('news_items');

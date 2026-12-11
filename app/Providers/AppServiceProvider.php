@@ -11,6 +11,7 @@ use App\Models\EnrollmentFaq;
 use App\Models\EnrollmentRequirement;
 use App\Models\EnrollmentStep;
 use App\Models\Facility;
+use App\Models\NewsItem;
 use App\Models\OfficeDirectory;
 use App\Models\OsasOrganization;
 use App\Models\OsasProfile;
@@ -128,6 +129,19 @@ class AppServiceProvider extends ServiceProvider
                 ? EnrollmentFaq::orderBy('sort_order')->orderBy('id')->get()
                 : collect();
 
+            // 4. News & Events (excludes expired items while keeping records in DB)
+            $activeNews = Schema::hasTable('news_items')
+                ? NewsItem::active()
+                    ->orderByDesc('is_featured')
+                    ->orderByDesc('published_date')
+                    ->orderByDesc('id')
+                    ->get()
+                : collect();
+            $featuredNews = $activeNews->firstWhere('is_featured', true);
+            $newsList = $activeNews
+                ->reject(static fn (NewsItem $item): bool => $item->is_featured)
+                ->values();
+
             $view->with('boardRoots', $boardRoots)
                 ->with('allBoardMembers', $allBoardMembers)
                 ->with('boardCategories', $boardCategories)
@@ -144,7 +158,9 @@ class AppServiceProvider extends ServiceProvider
                 ->with('programDetails', $programDetails)
                 ->with('enrollmentSteps', $enrollmentSteps)
                 ->with('enrollmentRequirements', $enrollmentRequirements)
-                ->with('enrollmentFaqs', $enrollmentFaqs);
+                ->with('enrollmentFaqs', $enrollmentFaqs)
+                ->with('featuredNews', $featuredNews)
+                ->with('newsList', $newsList);
         });
     }
 }

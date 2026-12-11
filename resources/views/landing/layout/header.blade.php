@@ -239,6 +239,10 @@
                                         <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Academic Calendar</div>
                                         <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Important dates</p>
                                     </a>
+                                    <a href="#news" @click.prevent="activeTab = 'more-news'; window.scrollTo({top: 0, behavior: 'smooth'})" :class="activeTab === 'more-news' ? 'bg-emerald-50/90' : ''" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
+                                        <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">News &amp; Events</div>
+                                        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Campus updates and stories</p>
+                                    </a>
                                     <a href="#student-guide" @click.prevent="activeTab = 'more-guide'; window.scrollTo({top: 0, behavior: 'smooth'})" :class="activeTab === 'more-guide' ? 'bg-emerald-50/90' : ''" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
                                         <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Student Guide</div>
                                         <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Rules and guidelines</p>

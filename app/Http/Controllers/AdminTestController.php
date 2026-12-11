@@ -112,6 +112,8 @@ class AdminTestController extends Controller
             'excerpt' => 'required|string',
             'category' => 'required|string',
             'published_date' => 'required|date',
+            'expires_at' => 'nullable|date',
+            'body' => 'nullable|string',
             'image' => 'required|image|max:2048',
         ]);
 
@@ -126,8 +128,10 @@ class AdminTestController extends Controller
         NewsItem::create([
             'title' => $validated['title'],
             'excerpt' => $validated['excerpt'],
+            'body' => $validated['body'] ?? null,
             'category' => $validated['category'],
             'published_date' => $validated['published_date'],
+            'expires_at' => $validated['expires_at'] ?? null,
             'is_featured' => $isFeatured,
             'image_path' => 'storage/'.$path,
         ]);
@@ -153,6 +157,8 @@ class AdminTestController extends Controller
             'excerpt' => 'required|string',
             'category' => 'required|string',
             'published_date' => 'required|date',
+            'expires_at' => 'nullable|date',
+            'body' => 'nullable|string',
             'image' => 'nullable|image|max:2048',
         ]);
 
@@ -174,8 +180,10 @@ class AdminTestController extends Controller
         $newsItem->update([
             'title' => $validated['title'],
             'excerpt' => $validated['excerpt'],
+            'body' => $validated['body'] ?? null,
             'category' => $validated['category'],
             'published_date' => $validated['published_date'],
+            'expires_at' => $validated['expires_at'] ?? null,
             'is_featured' => $isFeatured,
             'image_path' => $imagePath,
         ]);

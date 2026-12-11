@@ -61,8 +61,8 @@ class HomeController extends Controller
             'courseGuideOptions' => $courseGuideOptions,
             'basicEducationLevels' => $basicEducationLevels,
             'seniorHighTracks' => $seniorHighTracks,
-            'featuredNews' => NewsItem::where('is_featured', true)->latest()->first(),
-            'newsList' => NewsItem::where('is_featured', false)->latest()->take(3)->get(),
+            'featuredNews' => NewsItem::active()->where('is_featured', true)->latest()->first(),
+            'newsList' => NewsItem::active()->where('is_featured', false)->latest()->take(3)->get(),
             'accreditations' => Accreditation::query()->orderBy('sort_order')->orderBy('id')->get(),
         ]);
     }

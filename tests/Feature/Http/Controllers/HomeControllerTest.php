@@ -8,6 +8,7 @@ use App\Models\BasicEducationLevel;
 use App\Models\CourseGuideOption;
 use App\Models\EmergencyContact;
 use App\Models\EmergencyProcedure;
+use App\Models\NewsItem;
 use App\Models\Program;
 use App\Models\SeniorHighTrack;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -283,5 +284,117 @@ class HomeControllerTest extends TestCase
             ->assertSee('x-data="emergencyContactsDirectory(JSON.parse(', false)
             ->assertSee('x-data="emergencyProceduresWidget(JSON.parse(', false)
             ->assertDontSee(route('emergency-contacts.store'), false);
+    }
+
+    public function test_landing_page_excludes_expired_news_from_the_home_page(): void
+    {
+        $this->travelTo('2026-12-11 12:00:00');
+
+        NewsItem::create([
+            'title' => 'Active Featured News',
+            'excerpt' => 'An active featured update.',
+            'category' => 'Announcement',
+            'image_path' => 'images/active-featured.jpg',
+            'is_featured' => true,
+            'published_date' => '2026-12-10',
+            'expires_at' => '2026-12-12',
+        ]);
+        NewsItem::create([
+            'title' => 'Expired Featured News',
+            'excerpt' => 'An expired featured update.',
+            'category' => 'Announcement',
+            'image_path' => 'images/expired-featured.jpg',
+            'is_featured' => true,
+            'published_date' => '2026-12-11',
+            'expires_at' => '2026-12-10',
+        ]);
+        NewsItem::create([
+            'title' => 'Active Regular News',
+            'excerpt' => 'An active regular update.',
+            'category' => 'News',
+            'image_path' => 'images/active-regular.jpg',
+            'is_featured' => false,
+            'published_date' => '2026-12-10',
+            'expires_at' => '2026-12-12',
+        ]);
+        NewsItem::create([
+            'title' => 'Expired Regular News',
+            'excerpt' => 'An expired regular update.',
+            'category' => 'News',
+            'image_path' => 'images/expired-regular.jpg',
+            'is_featured' => false,
+            'published_date' => '2026-12-11',
+            'expires_at' => '2026-12-10',
+        ]);
+
+        $response = $this->get('/');
+
+        $response->assertOk()
+            ->assertSee('Active Featured News')
+            ->assertSee('Active Regular News')
+            ->assertDontSee('Expired Featured News')
+            ->assertDontSee('Expired Regular News')
+            ->assertViewHas('featuredNews', fn (NewsItem $news): bool => $news->title === 'Active Featured News')
+            ->assertViewHas('newsList', fn (EloquentCollection $news): bool => $news->pluck('title')->all() === ['Active Regular News']);
+    }
+
+    public function test_standalone_news_page_uses_the_featured_news_as_its_banner(): void
+    {
+        NewsItem::create([
+            'title' => 'Featured Banner News',
+            'excerpt' => 'Featured banner excerpt.',
+            'category' => 'Announcement',
+            'image_path' => 'images/featured-banner.jpg',
+            'is_featured' => true,
+            'published_date' => '2026-12-10',
+            'body' => 'Detailed featured article body.',
+        ]);
+        NewsItem::create([
+            'title' => 'Regular News Card',
+            'excerpt' => 'A regular news excerpt.',
+            'category' => 'News',
+            'image_path' => 'images/regular-card.jpg',
+            'is_featured' => false,
+            'published_date' => '2026-12-09',
+            'body' => 'Detailed featured article body.',
+        ]);
+
+        $response = $this->get('/?tab=more-news');
+
+        $response->assertOk()
+            ->assertSee('Featured Banner News')
+            ->assertSee('Featured banner excerpt.')
+            ->assertSee('Detailed featured article body.')
+            ->assertSee('Regular News Card')
+            ->assertSee('x-show="!selectedNews" x-cloak', false)
+            ->assertViewHas('featuredNews', fn (NewsItem $news): bool => $news->title === 'Featured Banner News')
+            ->assertViewHas('newsList', fn (EloquentCollection $news): bool => $news->pluck('title')->all() === ['Regular News Card']);
+
+        $this->assertSame(1, substr_count($response->getContent(), 'x-text="featuredStory.title"'));
+
+        preg_match(
+            '/<script type="application\/json" id="news-reader-data">(.*?)<\/script>/s',
+            $response->getContent(),
+            $matches,
+        );
+
+        $newsPayload = json_decode($matches[1] ?? '[]', true, flags: JSON_THROW_ON_ERROR);
+
+        $this->assertSame(
+            ['Featured Banner News', 'Regular News Card'],
+            array_column($newsPayload, 'title'),
+        );
+        $this->assertTrue($newsPayload[0]['is_featured']);
+    }
+
+    public function test_desktop_more_menu_links_to_news_and_events(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee(
+                '<a href="#news" @click.prevent="activeTab = \'more-news\'; window.scrollTo({top: 0, behavior: \'smooth\'})" :class="activeTab === \'more-news\' ? \'bg-emerald-50/90\' : \'\'" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">',
+                false,
+            )
+            ->assertSee('Campus updates and stories');
     }
 }

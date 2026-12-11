@@ -183,6 +183,8 @@ class AdminTestControllerTest extends TestCase
             'excerpt' => 'New excerpt',
             'category' => 'Announcement',
             'published_date' => '2026-11-18',
+            'expires_at' => '2026-12-31',
+            'body' => 'Detailed article body.',
             'image' => UploadedFile::fake()->create('news.jpg', 10, 'image/jpeg'),
             'is_featured' => '1',
         ]);
@@ -192,6 +194,8 @@ class AdminTestControllerTest extends TestCase
 
         $this->assertDatabaseHas('news_items', [
             'title' => 'New Feature',
+            'body' => 'Detailed article body.',
+            'expires_at' => '2026-12-31 00:00:00',
             'is_featured' => true,
         ]);
         $this->assertDatabaseHas('news_items', [
@@ -262,6 +266,8 @@ class AdminTestControllerTest extends TestCase
             'excerpt' => 'Updated excerpt',
             'category' => 'News',
             'published_date' => '2026-11-19',
+            'expires_at' => '2026-12-31',
+            'body' => 'Updated detailed article body.',
             'is_featured' => '1',
         ]);
 
@@ -273,7 +279,9 @@ class AdminTestControllerTest extends TestCase
             'title' => 'Updated Campus Update',
             'excerpt' => 'Updated excerpt',
             'category' => 'News',
-            'published_date' => '2026-11-19',
+            'published_date' => '2026-11-19 00:00:00',
+            'expires_at' => '2026-12-31 00:00:00',
+            'body' => 'Updated detailed article body.',
             'is_featured' => true,
         ]);
         $this->assertDatabaseHas('news_items', [
