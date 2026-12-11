@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
             CourseGuideOptionSeeder::class,
             BasicEducationSeeder::class,
             NewsItemSeeder::class,
+            EnrollmentStepSeeder::class,
         ]);
     }
 }
