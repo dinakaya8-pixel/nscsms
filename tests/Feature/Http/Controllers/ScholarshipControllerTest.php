@@ -11,6 +11,8 @@ class ScholarshipControllerTest extends TestCase
 
     public function test_admin_submission_is_saved_and_displayed_on_the_landing_page(): void
     {
+        $this->actingAsAdmin();
+
         $response = $this->from(route('admin.test'))->post(route('scholarships.store'), [
             'section' => 'ched',
             'title' => 'Future Grant',

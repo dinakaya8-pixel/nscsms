@@ -12,6 +12,8 @@ class SeniorHighTrackControllerTest extends TestCase
 
     public function test_admin_can_create_update_and_delete_a_senior_high_track(): void
     {
+        $this->actingAsAdmin();
+
         $this->post(route('admin.senior-high-tracks.store'), [
             'category' => 'academic',
             'name' => 'STEM',
@@ -47,6 +49,8 @@ class SeniorHighTrackControllerTest extends TestCase
 
     public function test_admin_cannot_create_a_track_for_an_unknown_category(): void
     {
+        $this->actingAsAdmin();
+
         $this->post(route('admin.senior-high-tracks.store'), [
             'category' => 'arts',
             'name' => 'Invalid Track',

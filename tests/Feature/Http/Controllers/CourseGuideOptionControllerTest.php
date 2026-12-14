@@ -15,6 +15,8 @@ class CourseGuideOptionControllerTest extends TestCase
 
     public function test_admin_can_create_update_and_delete_course_guide_options_with_programs(): void
     {
+        $this->actingAsAdmin();
+
         $firstProgram = Program::create([
             'code' => 'BSIT',
             'title' => 'Information Technology',
@@ -67,6 +69,8 @@ class CourseGuideOptionControllerTest extends TestCase
 
     public function test_admin_cannot_connect_ptcp_to_a_course_guide_option(): void
     {
+        $this->actingAsAdmin();
+
         $ptcpProgram = Program::create([
             'code' => 'PTCP',
             'title' => 'Professional Teaching Certificate Program (PTCP)',

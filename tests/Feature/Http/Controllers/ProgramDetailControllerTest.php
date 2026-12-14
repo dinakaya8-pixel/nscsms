@@ -63,7 +63,7 @@ class ProgramDetailControllerTest extends TestCase
             ->assertOk()
             ->assertSee('Bachelor of Science in Office Administration')
             ->assertSee('Office administration program.')
-            ->assertSee('href="' . url('/?tab=academics-programs') . '"', false)
+            ->assertSee('href="'.url('/?tab=academics-programs').'"', false)
             ->assertSee('Back to Programs');
 
         $this->assertDatabaseHas('program_details', [
@@ -74,6 +74,8 @@ class ProgramDetailControllerTest extends TestCase
 
     public function test_admin_editor_provisions_pages_for_programs_created_before_the_model_hook(): void
     {
+        $this->actingAsAdmin();
+
         $program = Program::withoutEvents(fn (): Program => Program::create([
             'code' => 'BSED',
             'title' => 'Bachelor of Secondary Education',
@@ -119,6 +121,8 @@ class ProgramDetailControllerTest extends TestCase
 
     public function test_admin_can_save_program_page_images_and_content(): void
     {
+        $this->actingAsAdmin();
+
         Storage::fake('public');
 
         $program = Program::create([
@@ -164,6 +168,8 @@ class ProgramDetailControllerTest extends TestCase
 
     public function test_admin_saves_structured_major_faqs_and_public_page_renders_bullets(): void
     {
+        $this->actingAsAdmin();
+
         $program = Program::create([
             'code' => 'BSIT',
             'title' => 'Information Technology',
@@ -246,6 +252,8 @@ class ProgramDetailControllerTest extends TestCase
 
     public function test_admin_can_clear_all_majors_with_the_structured_editor(): void
     {
+        $this->actingAsAdmin();
+
         $program = Program::create([
             'code' => 'BSOA',
             'title' => 'Office Administration',
@@ -271,6 +279,8 @@ class ProgramDetailControllerTest extends TestCase
 
     public function test_admin_cannot_save_a_major_faq_without_a_question(): void
     {
+        $this->actingAsAdmin();
+
         $program = Program::create([
             'code' => 'BSED',
             'title' => 'Secondary Education',
@@ -313,6 +323,8 @@ class ProgramDetailControllerTest extends TestCase
 
     public function test_admin_can_replace_majors_with_the_quick_lines_field(): void
     {
+        $this->actingAsAdmin();
+
         $program = Program::create([
             'code' => 'BSIT',
             'title' => 'Information Technology',
@@ -342,6 +354,8 @@ class ProgramDetailControllerTest extends TestCase
 
     public function test_admin_can_clear_all_majors_by_submitting_blank_major_fields(): void
     {
+        $this->actingAsAdmin();
+
         $program = Program::create([
             'code' => 'BSED',
             'title' => 'Secondary Education',
@@ -368,6 +382,8 @@ class ProgramDetailControllerTest extends TestCase
 
     public function test_saving_without_new_images_preserves_current_page_images(): void
     {
+        $this->actingAsAdmin();
+
         Storage::fake('public');
         Storage::disk('public')->put('program-details/banners/current.jpg', 'image');
         Storage::disk('public')->put('program-details/heads/current.jpg', 'image');
@@ -407,6 +423,8 @@ class ProgramDetailControllerTest extends TestCase
 
     public function test_removing_an_update_keeps_the_remaining_update_image(): void
     {
+        $this->actingAsAdmin();
+
         Storage::fake('public');
         Storage::disk('public')->put('program-details/updates/first.jpg', 'first image');
         Storage::disk('public')->put('program-details/updates/second.jpg', 'second image');
@@ -446,6 +464,8 @@ class ProgramDetailControllerTest extends TestCase
 
     public function test_invalid_program_updates_json_is_rejected_without_changing_saved_content(): void
     {
+        $this->actingAsAdmin();
+
         $program = Program::create([
             'code' => 'BEED',
             'title' => 'Elementary Education',

@@ -90,7 +90,7 @@ class BoardMemberSeederTest extends TestCase
             ->assertSee('Julie G. Castillo,PhD')
             ->assertSee('Erlinda Beros')
             ->assertSee('Glenda A. Mila')
-            ->assertSee('Focus on a branch or category')
+            ->assertSee('Jump to leader or branch')
             ->assertSee('Non-Teaching Personnel — Ma. Helena V. Alumbres, JD, PhD (11)')
             ->assertSee('Utility/Watchman — Ma. Helena V. Alumbres, JD, PhD (4)')
             ->assertSee('Edgar G. Moreno')

@@ -12,6 +12,8 @@ class BasicEducationLevelControllerTest extends TestCase
 
     public function test_admin_can_create_update_and_delete_a_basic_education_level(): void
     {
+        $this->actingAsAdmin();
+
         $this->post(route('admin.basic-education-levels.store'), [
             'stage' => 'early_childhood',
             'name' => 'Nursery',
@@ -47,6 +49,8 @@ class BasicEducationLevelControllerTest extends TestCase
 
     public function test_admin_cannot_create_a_level_for_an_unknown_stage(): void
     {
+        $this->actingAsAdmin();
+
         $this->post(route('admin.basic-education-levels.store'), [
             'stage' => 'college',
             'name' => 'Freshman',

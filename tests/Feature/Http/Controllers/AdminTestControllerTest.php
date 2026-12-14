@@ -21,6 +21,8 @@ class AdminTestControllerTest extends TestCase
 
     public function test_admin_dashboard_renders_existing_programs_and_news(): void
     {
+        $this->actingAsAdmin();
+
         Program::create([
             'code' => 'BSIT',
             'title' => 'Information Technology',
@@ -45,6 +47,8 @@ class AdminTestControllerTest extends TestCase
 
     public function test_admin_dashboard_renders_basic_education_levels_and_senior_high_tracks_for_management(): void
     {
+        $this->actingAsAdmin();
+
         BasicEducationLevel::create([
             'stage' => 'early_childhood',
             'name' => 'Nursery',
@@ -67,6 +71,8 @@ class AdminTestControllerTest extends TestCase
 
     public function test_admin_dashboard_offers_only_degree_programs_for_course_guide_selections(): void
     {
+        $this->actingAsAdmin();
+
         $degreeProgram = Program::create([
             'code' => 'BSIT',
             'title' => 'Information Technology',
@@ -94,6 +100,8 @@ class AdminTestControllerTest extends TestCase
 
     public function test_admin_dashboard_renders_board_member_form_with_alpine_and_store_action(): void
     {
+        $this->actingAsAdmin();
+
         $this->get(route('admin.test'))
             ->assertOk()
             ->assertSee('<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>', false)
@@ -102,6 +110,8 @@ class AdminTestControllerTest extends TestCase
 
     public function test_admin_dashboard_renders_accreditations_for_management(): void
     {
+        $this->actingAsAdmin();
+
         Accreditation::create([
             'badge_number' => '01',
             'title' => 'Quality Assurance',
@@ -119,6 +129,8 @@ class AdminTestControllerTest extends TestCase
 
     public function test_admin_dashboard_renders_emergency_contact_crud_controls(): void
     {
+        $this->actingAsAdmin();
+
         $contact = EmergencyContact::create([
             'group_type' => 'team',
             'name' => 'Test Emergency Coordinator',
@@ -146,6 +158,8 @@ class AdminTestControllerTest extends TestCase
 
     public function test_valid_program_submission_creates_record_and_stores_image(): void
     {
+        $this->actingAsAdmin();
+
         Storage::fake('public');
 
         $response = $this->post(route('admin.programs.store'), [
@@ -167,6 +181,8 @@ class AdminTestControllerTest extends TestCase
 
     public function test_valid_news_submission_creates_item_and_replaces_featured_item(): void
     {
+        $this->actingAsAdmin();
+
         Storage::fake('public');
 
         $previousFeaturedNews = NewsItem::create([
@@ -210,6 +226,8 @@ class AdminTestControllerTest extends TestCase
 
     public function test_program_can_be_updated_without_replacing_its_image(): void
     {
+        $this->actingAsAdmin();
+
         Storage::fake('public');
         Storage::disk('public')->put('programs/program.jpg', 'image');
 
@@ -241,6 +259,8 @@ class AdminTestControllerTest extends TestCase
 
     public function test_news_item_can_be_updated_and_featured_status_can_replace_existing_feature(): void
     {
+        $this->actingAsAdmin();
+
         Storage::fake('public');
         Storage::disk('public')->put('news/news.jpg', 'image');
 
@@ -293,6 +313,8 @@ class AdminTestControllerTest extends TestCase
 
     public function test_program_can_be_deleted_with_its_uploaded_image(): void
     {
+        $this->actingAsAdmin();
+
         Storage::fake('public');
         Storage::disk('public')->put('programs/program.jpg', 'image');
 
@@ -313,6 +335,8 @@ class AdminTestControllerTest extends TestCase
 
     public function test_news_item_can_be_deleted_with_its_uploaded_image(): void
     {
+        $this->actingAsAdmin();
+
         Storage::fake('public');
         Storage::disk('public')->put('news/news.jpg', 'image');
 

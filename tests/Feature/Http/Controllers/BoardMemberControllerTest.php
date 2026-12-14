@@ -12,6 +12,8 @@ class BoardMemberControllerTest extends TestCase
 
     public function test_store_persists_parent_and_group_label_for_board_member(): void
     {
+        $this->actingAsAdmin();
+
         $parent = BoardMember::create([
             'name' => 'Board Chair',
             'role' => 'Chair',
@@ -36,6 +38,8 @@ class BoardMemberControllerTest extends TestCase
 
     public function test_update_persists_parent_and_group_label_for_board_member(): void
     {
+        $this->actingAsAdmin();
+
         $oldParent = BoardMember::create([
             'name' => 'Old Chair',
             'role' => 'Chair',
@@ -70,6 +74,8 @@ class BoardMemberControllerTest extends TestCase
 
     public function test_update_rejects_a_member_as_its_own_parent(): void
     {
+        $this->actingAsAdmin();
+
         $boardMember = BoardMember::create([
             'name' => 'Board Trustee',
             'role' => 'Trustee',
