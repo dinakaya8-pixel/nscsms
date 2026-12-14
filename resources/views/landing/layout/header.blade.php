@@ -251,7 +251,7 @@
                                         <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Guidance and Counseling</div>
                                         <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Counseling and student development</p>
                                     </a>
-                                    <a href="{{ Route::has('login') ? route('login') : '#portal' }}" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
+                                    <a href="#portal" @click.prevent="activeTab = 'more-portal'; window.scrollTo({top: 0, behavior: 'smooth'})" :class="activeTab === 'more-portal' ? 'bg-emerald-50/90' : ''" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
                                         <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">NSC-SMS Portal</div>
                                         <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Student &amp; faculty portal</p>
                                     </a>
@@ -391,6 +391,7 @@
                     <a href="#health-protocols" @click.prevent="activeTab = 'more-health'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">Health Protocols</a>
                     <a href="#guidance-counseling" @click.prevent="activeTab = 'more-guidance'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">Guidance and Counseling</a>
                     <a href="#news" @click.prevent="activeTab = 'more-news'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">News &amp; Events</a>
+                    <a href="#portal" @click.prevent="activeTab = 'more-portal'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">NSC-SMS Portal</a>
                     <a href="#alumni" @click.prevent="activeTab = 'more-alumni'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">Alumni Network</a>
                     <a href="#directory" @click.prevent="activeTab = 'more-directory'; mobileMenuOpen = false; openDropdown = null; window.scrollTo({top: 0, behavior: 'smooth'})" class="block py-1 text-xs text-slate-600 hover:text-[#0b381b]">Contact Directory</a>
                 </div>
