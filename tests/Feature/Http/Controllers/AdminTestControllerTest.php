@@ -19,7 +19,7 @@ class AdminTestControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_dashboard_renders_existing_programs_and_news(): void
+    public function test_admin_dashboard_renders_only_the_default_programs_section(): void
     {
         $this->actingAsAdmin();
 
@@ -42,7 +42,29 @@ class AdminTestControllerTest extends TestCase
         $this->get(route('admin.test'))
             ->assertOk()
             ->assertSee('Information Technology')
-            ->assertSee('Campus Update');
+            ->assertDontSee('Campus Update')
+            ->assertDontSee(route('admin.news.store'), false);
+    }
+
+    public function test_admin_dashboard_renders_the_requested_news_section(): void
+    {
+        $this->actingAsAdmin();
+
+        NewsItem::create([
+            'title' => 'Campus Update',
+            'excerpt' => 'An update for students.',
+            'category' => 'Announcement',
+            'image_path' => 'images/news-featured.jpg',
+            'is_featured' => true,
+            'published_date' => '2026-11-18',
+        ]);
+
+        $this->get(route('admin.test', ['section' => 'news']))
+            ->assertOk()
+            ->assertViewHas('activeSection', 'news')
+            ->assertSee('Campus Update')
+            ->assertSee(route('admin.news.store'), false)
+            ->assertDontSee(route('admin.programs.store'), false);
     }
 
     public function test_admin_dashboard_renders_basic_education_levels_and_senior_high_tracks_for_management(): void
@@ -60,7 +82,7 @@ class AdminTestControllerTest extends TestCase
             'sort_order' => 0,
         ]);
 
-        $this->get(route('admin.test'))
+        $this->get(route('admin.test', ['section' => 'basic-education']))
             ->assertOk()
             ->assertSee('Manage Basic Education')
             ->assertSee('Nursery')
@@ -86,7 +108,7 @@ class AdminTestControllerTest extends TestCase
             'image_path' => 'images/program-ptcp.png',
         ]);
 
-        $this->get(route('admin.test'))
+        $this->get(route('admin.test', ['section' => 'course-guide']))
             ->assertOk()
             ->assertSee('Manage Course Guide Selections')
             ->assertSee(route('course-guide-options.store'), false)
@@ -102,9 +124,11 @@ class AdminTestControllerTest extends TestCase
     {
         $this->actingAsAdmin();
 
-        $this->get(route('admin.test'))
+        $this->get(route('admin.test', ['section' => 'board']))
             ->assertOk()
             ->assertSee('<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>', false)
+            ->assertSee('aria-current="page"', false)
+            ->assertSee('name="_section" value="board"', false)
             ->assertSee('action="'.route('board-members.store').'"', false);
     }
 
@@ -121,7 +145,7 @@ class AdminTestControllerTest extends TestCase
             'sort_order' => 1,
         ]);
 
-        $this->get(route('admin.test'))
+        $this->get(route('admin.test', ['section' => 'accreditations']))
             ->assertOk()
             ->assertSee('Quality Assurance')
             ->assertSee('action="'.route('accreditations.store').'"', false);
@@ -146,11 +170,16 @@ class AdminTestControllerTest extends TestCase
             'sort_order' => 1,
         ]);
 
-        $this->get(route('admin.test'))
+        $this->get(route('admin.test', ['section' => 'emergency-contacts']))
             ->assertOk()
             ->assertSee('Test Emergency Coordinator')
             ->assertSee(route('emergency-contacts.store'), false)
             ->assertSee(route('emergency-contacts.destroy', $contact), false)
+            ->assertDontSee('Test Fire Procedure')
+            ->assertDontSee(route('emergency-procedures.store'), false);
+
+        $this->get(route('admin.test', ['section' => 'emergency-procedures']))
+            ->assertOk()
             ->assertSee('Test Fire Procedure')
             ->assertSee(route('emergency-procedures.store'), false)
             ->assertSee(route('emergency-procedures.destroy', $procedure), false);
@@ -203,10 +232,12 @@ class AdminTestControllerTest extends TestCase
             'body' => 'Detailed article body.',
             'image' => UploadedFile::fake()->create('news.jpg', 10, 'image/jpeg'),
             'is_featured' => '1',
+            '_section' => 'news',
         ]);
 
         $response->assertRedirect()
-            ->assertSessionHas('success', 'News item published!');
+            ->assertSessionHas('success', 'News item published!')
+            ->assertSessionHas('_section', 'news');
 
         $this->assertDatabaseHas('news_items', [
             'title' => 'New Feature',
@@ -222,6 +253,30 @@ class AdminTestControllerTest extends TestCase
         $newsItem = NewsItem::query()->where('title', 'New Feature')->sole();
         $this->assertStringStartsWith('storage/news/', $newsItem->image_path);
         Storage::disk('public')->assertExists(substr($newsItem->image_path, strlen('storage/')));
+
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertViewHas('activeSection', 'news')
+            ->assertSee(route('admin.news.store'), false);
+    }
+
+    public function test_validation_error_keeps_the_active_dashboard_section(): void
+    {
+        $this->actingAsAdmin();
+
+        $response = $this->post(route('admin.news.store'), [
+            '_section' => 'news',
+            'title' => '',
+        ]);
+
+        $response->assertRedirect()
+            ->assertSessionHasErrors('title')
+            ->assertSessionHas('_old_input', fn (array $oldInput): bool => $oldInput['_section'] === 'news');
+
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertViewHas('activeSection', 'news')
+            ->assertSee(route('admin.news.store'), false);
     }
 
     public function test_program_can_be_updated_without_replacing_its_image(): void

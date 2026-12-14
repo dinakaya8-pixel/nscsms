@@ -39,6 +39,7 @@
 
                         <form :action="actionUrl" method="POST" class="space-y-4">
                             @csrf
+                            <input type="hidden" name="_section" value="{{ $activeSection }}">
                             <template x-if="editingId">
                                 <input type="hidden" name="_method" value="PUT">
                             </template>
@@ -80,6 +81,7 @@
                                                 <button type="button" @click='startEdit(@json($basicEducationLevel))' class="rounded-lg px-3 py-1.5 text-xs font-semibold text-[#0b381b] hover:bg-emerald-50">Edit</button>
                                                 <form action="{{ route('admin.basic-education-levels.destroy', $basicEducationLevel) }}" method="POST" onsubmit="return confirm('Delete this school level?');">
                                                     @csrf
+                                                    <input type="hidden" name="_section" value="{{ $activeSection }}">
                                                     @method('DELETE')
                                                     <button type="submit" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Delete</button>
                                                 </form>
@@ -128,6 +130,7 @@
 
                         <form :action="actionUrl" method="POST" class="space-y-4">
                             @csrf
+                            <input type="hidden" name="_section" value="{{ $activeSection }}">
                             <template x-if="editingId">
                                 <input type="hidden" name="_method" value="PUT">
                             </template>
@@ -169,6 +172,7 @@
                                         <button type="button" @click='startEdit(@json($seniorHighTrack))' class="rounded-lg px-3 py-1.5 text-xs font-semibold text-[#0b381b] hover:bg-emerald-50">Edit</button>
                                         <form action="{{ route('admin.senior-high-tracks.destroy', $seniorHighTrack) }}" method="POST" onsubmit="return confirm('Delete this Senior High track?');">
                                             @csrf
+                                            <input type="hidden" name="_section" value="{{ $activeSection }}">
                                             @method('DELETE')
                                             <button type="submit" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Delete</button>
                                         </form>

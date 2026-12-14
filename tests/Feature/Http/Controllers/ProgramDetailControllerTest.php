@@ -83,7 +83,7 @@ class ProgramDetailControllerTest extends TestCase
             'image_path' => 'images/program-bsed.jpg',
         ]));
 
-        $this->get(route('admin.test'))
+        $this->get(route('admin.test', ['section' => 'program-details']))
             ->assertOk()
             ->assertSee('Manage Program Page')
             ->assertSee('+ Add Major')

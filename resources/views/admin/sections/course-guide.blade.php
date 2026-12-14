@@ -9,6 +9,7 @@
             <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
                 <form action="{{ route('course-guide-options.store') }}" method="POST" class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-5">
                     @csrf
+                    <input type="hidden" name="_section" value="{{ $activeSection }}">
                     <h3 class="text-base font-bold text-slate-900">Add Selection Option</h3>
 
                     <div>
@@ -91,6 +92,7 @@
 
                             <form action="{{ route('course-guide-options.update', $option) }}" method="POST" class="mt-4 space-y-4 border-t border-slate-100 pt-4">
                                 @csrf
+                                <input type="hidden" name="_section" value="{{ $activeSection }}">
                                 @method('PUT')
 
                                 <div>
@@ -161,6 +163,7 @@
 
                             <form action="{{ route('course-guide-options.destroy', $option) }}" method="POST" class="mt-3" onsubmit="return confirm('Delete this course guide selection?');">
                                 @csrf
+                                <input type="hidden" name="_section" value="{{ $activeSection }}">
                                 @method('DELETE')
                                 <button type="submit" class="rounded-lg px-4 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 hover:text-red-800">
                                     Delete Selection

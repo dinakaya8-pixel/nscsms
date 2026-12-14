@@ -12,6 +12,7 @@
 
             <form action="{{ route('osas-profile.save') }}" method="POST" class="space-y-5">
                 @csrf
+                <input type="hidden" name="_section" value="{{ $activeSection }}">
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>

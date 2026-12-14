@@ -51,6 +51,7 @@
 
                 <form :action="actionUrl" method="POST" enctype="multipart/form-data" class="space-y-4">
                     @csrf
+                    <input type="hidden" name="_section" value="{{ $activeSection }}">
                     <template x-if="editingId">
                         <input type="hidden" name="_method" value="PUT">
                     </template>
@@ -141,6 +142,7 @@
                             <div class="flex items-center gap-2">
                                 <form action="{{ route('admin.news.featured', $news) }}" method="POST">
                                     @csrf
+                                    <input type="hidden" name="_section" value="{{ $activeSection }}">
                                     @method('PATCH')
                                     <button type="submit" class="text-xs font-semibold text-amber-700 hover:text-amber-900 px-3 py-1.5 rounded-lg hover:bg-amber-50 transition">
                                         {{ $news->is_featured ? 'Unfeature' : 'Feature' }}
@@ -151,6 +153,7 @@
                                 </button>
                                 <form action="{{ route('admin.news.destroy', $news) }}" method="POST" onsubmit="return confirm('Delete this news item?');">
                                     @csrf
+                                    <input type="hidden" name="_section" value="{{ $activeSection }}">
                                     @method('DELETE')
                                     <button type="submit" class="text-xs font-semibold text-red-600 hover:text-red-800 px-3 py-1.5 rounded-lg hover:bg-red-50 transition">
                                         Delete

@@ -200,82 +200,195 @@
 
                         <!-- Right Column (7 Cols): Floating White Inquiry Form Card -->
                         <div 
-                            x-data="{ submitted: false }"
+                            x-data="{ submitted: @js(session('contact_success') !== null), submitting: false, studentType: @js(old('student_type', 'college')), basicEducationStage: @js(old('basic_education_stage', '')) }"
                             class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-200/60 p-6 sm:p-8"
                         >
                             <!-- Confirmation Alert on Submit -->
                             <div x-show="submitted" x-cloak x-transition class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-[#0b381b] flex items-center justify-between">
-                                <span class="font-semibold">Thank you! Your inquiry has been received by Northern Samar Colleges.</span>
+                                <span class="font-semibold">{{ session('contact_success') }}</span>
                                 <button type="button" @click="submitted = false" class="font-bold underline ml-4 cursor-pointer">Send another</button>
                             </div>
 
-                            <form @submit.prevent="submitted = true" class="space-y-4">
+                            @if($errors->any())
+                                <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs text-red-800">
+                                    <ul class="list-disc space-y-1 pl-5">
+                                        @foreach($errors->all() as $error)
+                                            <li>{{ $error }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
+
+                            <form
+                                action="{{ route('contact-messages.store') }}"
+                                method="POST"
+                                @submit="submitting = true"
+                                class="space-y-4"
+                            >
+                                @csrf
+                                <input type="hidden" name="form_started_at" value="{{ $contactFormStartedAt }}">
+
+                                <div class="absolute left-[-9999px]" aria-hidden="true">
+                                    <label for="website">Website</label>
+                                    <input
+                                        id="website"
+                                        type="text"
+                                        name="website"
+                                        tabindex="-1"
+                                        autocomplete="off"
+                                    >
+                                </div>
+
                                 <!-- Name -->
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-800 mb-1.5">Name</label>
-                                    <input 
-                                        type="text" 
+                                    <input
+                                        type="text"
+                                        name="name"
+                                        value="{{ old('name') }}"
                                         required
                                         placeholder="Enter your full name"
                                         class="w-full px-4 py-2.5 text-xs sm:text-sm text-slate-900 bg-white rounded-xl border border-slate-200 focus:outline-none focus:border-[#0b381b] focus:ring-2 focus:ring-[#0b381b]/15 transition"
                                     >
                                 </div>
 
-                                <!-- ID Number & Year Level -->
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div>
-                                        <label class="block text-xs font-semibold text-slate-800 mb-1.5">ID Number</label>
-                                        <input 
-                                            type="text" 
-                                            placeholder="e.g. 2026-00123 or N/A"
-                                            class="w-full px-4 py-2.5 text-xs sm:text-sm text-slate-900 bg-white rounded-xl border border-slate-200 focus:outline-none focus:border-[#0b381b] focus:ring-2 focus:ring-[#0b381b]/15 transition"
-                                        >
-                                    </div>
+                                <!-- Email -->
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-800 mb-1.5">Email</label>
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        value="{{ old('email') }}"
+                                        required
+                                        placeholder="Enter your email address"
+                                        class="w-full px-4 py-2.5 text-xs sm:text-sm text-slate-900 bg-white rounded-xl border border-slate-200 focus:outline-none focus:border-[#0b381b] focus:ring-2 focus:ring-[#0b381b]/15 transition"
+                                    >
+                                </div>
+
+                                <!-- Student Type -->
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-800 mb-1.5">Student Type</label>
+                                    <select
+                                        name="student_type"
+                                        x-model="studentType"
+                                        required
+                                        class="w-full px-4 py-2.5 text-xs sm:text-sm text-slate-700 bg-white rounded-xl border border-slate-200 focus:outline-none focus:border-[#0b381b] focus:ring-2 focus:ring-[#0b381b]/15 transition"
+                                    >
+                                        <option value="college" @selected(old('student_type', 'college') === 'college')>College Student</option>
+                                        <option value="basic_education" @selected(old('student_type') === 'basic_education')>Basic Education Student</option>
+                                        <option value="prospective" @selected(old('student_type') === 'prospective')>Prospective Student / Guest</option>
+                                    </select>
+                                </div>
+
+                                <!-- ID Number -->
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-800 mb-1.5">ID Number</label>
+                                    <input
+                                        type="text"
+                                        name="id_number"
+                                        value="{{ old('id_number') }}"
+                                        placeholder="e.g. 2026-00123 or N/A"
+                                        class="w-full px-4 py-2.5 text-xs sm:text-sm text-slate-900 bg-white rounded-xl border border-slate-200 focus:outline-none focus:border-[#0b381b] focus:ring-2 focus:ring-[#0b381b]/15 transition"
+                                    >
+                                </div>
+
+                                <!-- College Year Level / Course -->
+                                <div x-show="studentType === 'college'" x-cloak class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <label class="block text-xs font-semibold text-slate-800 mb-1.5">Year Level / Year Graduated</label>
                                         <input 
                                             type="text" 
+                                            name="year_level"
+                                            value="{{ old('year_level') }}"
+                                            x-bind:disabled="studentType !== 'college'"
                                             placeholder="e.g. 1st Year, 2024, or N/A"
                                             class="w-full px-4 py-2.5 text-xs sm:text-sm text-slate-900 bg-white rounded-xl border border-slate-200 focus:outline-none focus:border-[#0b381b] focus:ring-2 focus:ring-[#0b381b]/15 transition"
                                         >
                                     </div>
-                                </div>
-
-                                <!-- College & Course -->
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div>
-                                        <label class="block text-xs font-semibold text-slate-800 mb-1.5">College</label>
-                                        <select class="w-full px-4 py-2.5 text-xs sm:text-sm text-slate-700 bg-white rounded-xl border border-slate-200 focus:outline-none focus:border-[#0b381b] focus:ring-2 focus:ring-[#0b381b]/15 transition">
-                                            <option value="">Select College</option>
-                                            <option value="ccs">College of Computer Studies</option>
-                                            <option value="cba">College of Business &amp; Accountancy</option>
-                                            <option value="cte">College of Teacher Education</option>
-                                            <option value="ccje">College of Criminal Justice Education</option>
-                                            <option value="na">N/A (Prospective Student / Guest)</option>
-                                        </select>
-                                    </div>
                                     <div>
                                         <label class="block text-xs font-semibold text-slate-800 mb-1.5">Course</label>
-                                        <select class="w-full px-4 py-2.5 text-xs sm:text-sm text-slate-700 bg-white rounded-xl border border-slate-200 focus:outline-none focus:border-[#0b381b] focus:ring-2 focus:ring-[#0b381b]/15 transition">
+                                        <select
+                                            name="course"
+                                            x-bind:disabled="studentType !== 'college'"
+                                            class="w-full px-4 py-2.5 text-xs sm:text-sm text-slate-700 bg-white rounded-xl border border-slate-200 focus:outline-none focus:border-[#0b381b] focus:ring-2 focus:ring-[#0b381b]/15 transition"
+                                        >
                                             <option value="">Select Course</option>
                                             @foreach($programs as $program)
-                                                <option value="{{ $program->code }}">{{ $program->code }} — {{ $program->title }}</option>
+                                                <option value="{{ $program->code }}" @selected(old('course') === $program->code)>{{ $program->code }} — {{ $program->title }}</option>
                                             @endforeach
-                                            <option value="na">N/A</option>
+                                            <option value="na" @selected(old('course') === 'na')>N/A</option>
                                         </select>
                                     </div>
+                                </div>
+
+                                <!-- Basic Education Stage / Level -->
+                                <div x-show="studentType === 'basic_education'" x-cloak class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-800 mb-1.5">Basic Education Stage</label>
+                                        <select
+                                            name="basic_education_stage"
+                                            x-model="basicEducationStage"
+                                            x-bind:disabled="studentType !== 'basic_education'"
+                                            required
+                                            class="w-full px-4 py-2.5 text-xs sm:text-sm text-slate-700 bg-white rounded-xl border border-slate-200 focus:outline-none focus:border-[#0b381b] focus:ring-2 focus:ring-[#0b381b]/15 transition"
+                                        >
+                                            <option value="">Select Stage</option>
+                                            @foreach(\App\Models\BasicEducationLevel::STAGES as $stage => $stageLabel)
+                                                <option value="{{ $stage }}" @selected(old('basic_education_stage') === $stage)>{{ $stageLabel }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-800 mb-1.5">Grade / Year Level</label>
+                                        @foreach(\App\Models\BasicEducationLevel::STAGES as $stage => $stageLabel)
+                                            <select
+                                                name="year_level"
+                                                x-show="basicEducationStage === '{{ $stage }}'"
+                                                x-bind:disabled="studentType !== 'basic_education' || basicEducationStage !== '{{ $stage }}'"
+                                                x-cloak
+                                                required
+                                                class="w-full px-4 py-2.5 text-xs sm:text-sm text-slate-700 bg-white rounded-xl border border-slate-200 focus:outline-none focus:border-[#0b381b] focus:ring-2 focus:ring-[#0b381b]/15 transition"
+                                            >
+                                                <option value="">Select Level</option>
+                                                @foreach($basicEducationLevels->where('stage', $stage) as $level)
+                                                    <option value="{{ $level->name }}" @selected(old('year_level') === $level->name)>{{ $level->name }}</option>
+                                                @endforeach
+                                                <option value="N/A" @selected(old('year_level') === 'N/A')>N/A</option>
+                                            </select>
+                                        @endforeach
+                                    </div>
+                                </div>
+
+                                <!-- Senior High Academic Track -->
+                                <div x-show="studentType === 'basic_education' && basicEducationStage === 'senior_high'" x-cloak>
+                                    <label class="block text-xs font-semibold text-slate-800 mb-1.5">Academic Track</label>
+                                    <select
+                                        name="course"
+                                        x-bind:disabled="studentType !== 'basic_education' || basicEducationStage !== 'senior_high'"
+                                        class="w-full px-4 py-2.5 text-xs sm:text-sm text-slate-700 bg-white rounded-xl border border-slate-200 focus:outline-none focus:border-[#0b381b] focus:ring-2 focus:ring-[#0b381b]/15 transition"
+                                    >
+                                        <option value="">Select Academic Track</option>
+                                        @foreach(\App\Models\SeniorHighTrack::CATEGORIES as $category => $categoryLabel)
+                                            <optgroup label="{{ $categoryLabel }}">
+                                                @foreach($seniorHighTracks->where('category', $category) as $track)
+                                                    <option value="{{ $track->name }}" @selected(old('course') === $track->name)>{{ $track->name }}</option>
+                                                @endforeach
+                                            </optgroup>
+                                        @endforeach
+                                        <option value="na" @selected(old('course') === 'na')>N/A</option>
+                                    </select>
                                 </div>
 
                                 <!-- Office or Department Concerned -->
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-800 mb-1.5">Office or Department Concerned</label>
-                                    <select class="w-full px-4 py-2.5 text-xs sm:text-sm text-slate-700 bg-white rounded-xl border-2 border-[#0b381b]/80 focus:outline-none focus:border-[#0b381b] focus:ring-2 focus:ring-[#0b381b]/15 transition">
+                                    <select name="subject" required class="w-full px-4 py-2.5 text-xs sm:text-sm text-slate-700 bg-white rounded-xl border-2 border-[#0b381b]/80 focus:outline-none focus:border-[#0b381b] focus:ring-2 focus:ring-[#0b381b]/15 transition">
                                         <option value="">Select Office/Department</option>
-                                        <option value="admissions">Admissions &amp; Scholarships Office</option>
-                                        <option value="registrar">Office of the College Registrar</option>
-                                        <option value="accounting">Accounting &amp; Cashier's Office</option>
-                                        <option value="osa">Office of Student Affairs (OSA)</option>
-                                        <option value="president">Office of the President</option>
+                                        <option value="admissions" @selected(old('subject') === 'admissions')>Admissions &amp; Scholarships Office</option>
+                                        <option value="registrar" @selected(old('subject') === 'registrar')>Office of the College Registrar</option>
+                                        <option value="accounting" @selected(old('subject') === 'accounting')>Accounting &amp; Cashier's Office</option>
+                                        <option value="osa" @selected(old('subject') === 'osa')>Office of Student Affairs (OSA)</option>
+                                        <option value="president" @selected(old('subject') === 'president')>Office of the President</option>
                                     </select>
                                 </div>
 
@@ -284,17 +397,20 @@
                                     <label class="block text-xs font-semibold text-slate-800 mb-1.5">Concern</label>
                                     <textarea 
                                         rows="4" 
+                                        name="message"
                                         required
                                         placeholder="Write your message, question, or concern here..."
                                         class="w-full px-4 py-3 text-xs sm:text-sm text-slate-900 bg-white rounded-xl border border-slate-200 focus:outline-none focus:border-[#0b381b] focus:ring-2 focus:ring-[#0b381b]/15 transition resize-y"
-                                    ></textarea>
+                                    >{{ old('message') }}</textarea>
                                 </div>
 
                                 <!-- Full-Width Pill Submit Button -->
                                 <div class="pt-2">
                                     <button 
                                         type="submit" 
-                                        class="w-full py-3.5 px-6 rounded-full bg-[#0b381b] hover:bg-emerald-900 text-white text-xs sm:text-sm font-bold tracking-wide shadow-md hover:shadow-lg transition cursor-pointer"
+                                        x-bind:disabled="submitting"
+                                        x-bind:class="submitting ? 'opacity-60 cursor-wait' : 'cursor-pointer'"
+                                        class="w-full py-3.5 px-6 rounded-full bg-[#0b381b] hover:bg-emerald-900 text-white text-xs sm:text-sm font-bold tracking-wide shadow-md hover:shadow-lg transition"
                                     >
                                         Send Message
                                     </button>

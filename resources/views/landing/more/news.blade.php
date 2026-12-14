@@ -476,4 +476,4 @@
             />
         @endif
     </div>
-</div>php artisan db:seed --class=NewsItemSeeder
+</div>

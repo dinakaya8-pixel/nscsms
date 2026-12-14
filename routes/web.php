@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminDashboardActionController;
 use App\Http\Controllers\AdminTestController;
 use App\Http\Controllers\BasicEducationLevelController;
 use App\Http\Controllers\BoardMemberController;
+use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\CourseGuideOptionController;
 use App\Http\Controllers\EmergencyContactController;
 use App\Http\Controllers\EmergencyProcedureController;
@@ -24,18 +25,26 @@ use App\Http\Controllers\ScholarshipController;
 use App\Http\Controllers\SeniorHighTrackController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [HomeController::class, 'index']);
+Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/programs/{slug}', [ProgramDetailController::class, 'show'])->name('programs.show');
+Route::post('/contact-messages', [ContactMessageController::class, 'store'])
+    ->middleware('throttle:contact')
+    ->name('contact-messages.store');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/admin/login', [AdminAuthController::class, 'create'])->name('admin.login');
     Route::post('/admin/login', [AdminAuthController::class, 'store'])->name('admin.login.store');
 });
 
-Route::middleware(['auth', 'admin'])->group(function (): void {
+Route::middleware(['auth', 'admin', 'admin-dashboard-section'])->group(function (): void {
     Route::get('/admin', [AdminTestController::class, 'index'])->name('admin.dashboard');
     Route::get('/admin-test', [AdminTestController::class, 'index'])->name('admin.test');
     Route::post('/admin/logout', [AdminAuthController::class, 'destroy'])->name('admin.logout');
+
+    Route::get('/admin/contact-messages', [ContactMessageController::class, 'index'])->name('admin.contact-messages.index');
+    Route::get('/admin/contact-messages/{contactMessage}', [ContactMessageController::class, 'show'])->name('admin.contact-messages.show');
+    Route::patch('/admin/contact-messages/{contactMessage}/status', [ContactMessageController::class, 'update'])->name('admin.contact-messages.update');
+    Route::delete('/admin/contact-messages/{contactMessage}', [ContactMessageController::class, 'destroy'])->name('admin.contact-messages.destroy');
 
     Route::post('/admin-test/programs', [AdminTestController::class, 'storeProgram'])->name('admin.programs.store');
     Route::put('/admin-test/programs/{program}', [AdminTestController::class, 'updateProgram'])->name('admin.programs.update');

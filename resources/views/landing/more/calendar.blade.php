@@ -82,15 +82,15 @@
                             <template x-if="day">
                                 <button
                                     type="button"
-                                    @click="selectedDate = day.date"
+                                    @click="selectDate($event, day.date)"
                                     :aria-label="formatDate(day.date) + ', ' + eventsForDate(day.date).length + ' events'"
                                     :aria-pressed="selectedDate === day.date"
                                     :class="selectedDate === day.date
                                         ? 'bg-[#0b381b] text-white'
                                         : 'text-slate-800 hover:bg-emerald-50'"
-                                    class="w-full h-full min-h-[4rem] sm:min-h-[5.5rem] rounded-lg p-1.5 sm:p-2 flex flex-col items-start justify-between text-left transition cursor-pointer"
+                                    class="calendar-day-btn relative overflow-hidden w-full h-full min-h-[4rem] sm:min-h-[5.5rem] rounded-lg p-1.5 sm:p-2 flex flex-col items-start justify-between text-left transition cursor-pointer active:scale-[0.98]"
                                 >
-                                    <span class="flex w-full items-center justify-between gap-1">
+                                    <span class="relative z-10 flex w-full items-center justify-between gap-1">
                                         <span class="text-xs sm:text-sm font-semibold" x-text="day.day"></span>
                                         <span
                                             x-show="isToday(day.date)"
@@ -101,7 +101,7 @@
                                     <span
                                         x-show="eventsForDate(day.date).length > 0"
                                         :class="selectedDate === day.date ? 'bg-white/90 text-[#0b381b]' : 'bg-emerald-100 text-[#0b381b]'"
-                                        class="inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-bold"
+                                        class="relative z-10 inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-bold"
                                         x-text="eventsForDate(day.date).length + (eventsForDate(day.date).length === 1 ? ' event' : ' events')"
                                     ></span>
                                 </button>
@@ -114,20 +114,29 @@
             <aside aria-live="polite" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                 <div class="p-5 border-b border-slate-200">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-[#0b381b]">Events</span>
-                    <h2 class="text-lg font-extrabold text-slate-900 mt-1" x-text="selectedDate ? formatDate(selectedDate) : 'Select a date'"></h2>
+                    <h2
+                        :key="selectedDate || 'none'"
+                        class="event-slide-in text-lg font-extrabold text-slate-900 mt-1"
+                        x-text="selectedDate ? formatDate(selectedDate) : 'Select a date'"
+                    ></h2>
                 </div>
 
-                <div class="p-5 space-y-4">
+                <div class="p-5 space-y-4 overflow-hidden">
                     <template x-if="!selectedDate">
                         <p class="text-sm text-slate-500">Choose a date on the calendar to see its events.</p>
                     </template>
 
                     <template x-if="selectedDate && selectedDayEvents.length === 0">
-                        <p class="text-sm text-slate-500">No events are scheduled for this date.</p>
+                        <p :key="'empty-' + selectedDate" class="event-slide-in text-sm text-slate-500">
+                            No events are scheduled for this date.
+                        </p>
                     </template>
 
-                    <template x-for="event in selectedDayEvents" :key="event.id">
-                        <article class="border-l-4 border-[#0b381b] bg-emerald-50/60 rounded-r-xl p-4 space-y-2">
+                    <template x-for="(event, idx) in selectedDayEvents" :key="selectedDate + '-' + event.id">
+                        <article
+                            :style="`animation-delay: ${Math.min(idx * 60, 240)}ms`"
+                            class="event-slide-in border-l-4 border-[#0b381b] bg-emerald-50/60 rounded-r-xl p-4 space-y-2"
+                        >
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-amber-300/90 text-slate-900" x-text="event.category"></span>
                                 <span class="text-[11px] font-semibold text-[#0b381b]" x-text="event.academic_term"></span>
@@ -142,6 +151,50 @@
         </div>
     </div>
 </div>
+
+<style>
+    @keyframes calendar-ripple {
+        0% {
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0.45;
+        }
+        100% {
+            transform: translate(-50%, -50%) scale(3.2);
+            opacity: 0;
+        }
+    }
+
+    .calendar-ripple-wave {
+        position: absolute;
+        border-radius: 9999px;
+        pointer-events: none;
+        background-color: currentColor;
+        animation: calendar-ripple 550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        z-index: 0;
+    }
+
+    @keyframes event-card-slide-in {
+        0% {
+            opacity: 0;
+            transform: translateX(18px);
+        }
+        100% {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .event-slide-in {
+        animation: event-card-slide-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .calendar-ripple-wave,
+        .event-slide-in {
+            animation: none !important;
+        }
+    }
+</style>
 
 <script>
     function academicCalendarWidget() {
@@ -213,6 +266,29 @@
             },
             get selectedDayEvents() {
                 return this.selectedDate ? this.eventsForDate(this.selectedDate) : [];
+            },
+            selectDate(clickEvent, date) {
+                this.selectedDate = date;
+
+                const button = clickEvent.currentTarget;
+                if (!button || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    return;
+                }
+
+                const rect = button.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                const x = clickEvent.clientX ? clickEvent.clientX - rect.left : rect.width / 2;
+                const y = clickEvent.clientY ? clickEvent.clientY - rect.top : rect.height / 2;
+
+                const ripple = document.createElement('span');
+                ripple.className = 'calendar-ripple-wave';
+                ripple.style.width = `${size}px`;
+                ripple.style.height = `${size}px`;
+                ripple.style.left = `${x}px`;
+                ripple.style.top = `${y}px`;
+
+                button.appendChild(ripple);
+                ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
             },
             eventsForDate(date) {
                 return this.filteredEvents.filter((event) => {

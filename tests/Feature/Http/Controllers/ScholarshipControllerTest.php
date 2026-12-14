@@ -32,7 +32,7 @@ class ScholarshipControllerTest extends TestCase
             'description' => 'Support for eligible students.',
         ]);
 
-        $this->get(route('admin.test'))
+        $this->get(route('admin.test', ['section' => 'scholarships']))
             ->assertOk()
             ->assertSee('Future Grant');
 

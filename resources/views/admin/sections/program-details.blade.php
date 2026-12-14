@@ -149,6 +149,7 @@
 
                 <form x-ref="pageForm" :action="actionUrl" method="POST" enctype="multipart/form-data" class="space-y-4">
                     @csrf
+                    <input type="hidden" name="_section" value="{{ $activeSection }}">
                     <input type="hidden" name="program_id" :value="programId">
                     <input type="hidden" name="majors_submitted" value="1">
 
@@ -433,6 +434,7 @@
                                 </button>
                                 <form action="{{ route('program-details.destroy', $pd) }}" method="POST" onsubmit="return confirm('Delete this program detail record?');">
                                     @csrf
+                                    <input type="hidden" name="_section" value="{{ $activeSection }}">
                                     @method('DELETE')
                                     <button type="submit" class="text-xs font-semibold text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-lg cursor-pointer">
                                         Delete

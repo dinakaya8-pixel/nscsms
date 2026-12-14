@@ -12,11 +12,123 @@ use Illuminate\View\View;
 
 class AdminTestController extends Controller
 {
+    private const DASHBOARD_SECTIONS = [
+        'Hero / News' => [
+            'news' => [
+                'label' => 'News & Events',
+                'view' => 'admin.sections.news',
+            ],
+        ],
+        'Academics' => [
+            'programs' => [
+                'label' => 'Programs',
+                'view' => 'admin.sections.programs',
+            ],
+            'course-guide' => [
+                'label' => 'Course Guide',
+                'view' => 'admin.sections.course-guide',
+            ],
+            'program-details' => [
+                'label' => 'Program Pages',
+                'view' => 'admin.sections.program-details',
+            ],
+            'basic-education' => [
+                'label' => 'Basic Education',
+                'view' => 'admin.sections.basic-education',
+            ],
+        ],
+        'About' => [
+            'board' => [
+                'label' => 'Board & Administration',
+                'view' => 'admin.sections.board',
+            ],
+            'accreditations' => [
+                'label' => 'Accreditations',
+                'view' => 'admin.sections.accreditations',
+            ],
+            'offices' => [
+                'label' => 'Office Directory',
+                'view' => 'admin.sections.offices',
+            ],
+            'facilities' => [
+                'label' => 'Facilities',
+                'view' => 'admin.sections.facilities',
+            ],
+        ],
+        'Admissions' => [
+            'enrollment-steps' => [
+                'label' => 'Enrollment Steps',
+                'view' => 'admin.sections.enrollment-steps',
+            ],
+            'enrollment-requirements' => [
+                'label' => 'Requirements',
+                'view' => 'admin.sections.enrollment-requirements',
+            ],
+            'enrollment-faqs' => [
+                'label' => 'FAQs',
+                'view' => 'admin.sections.enrollment-faqs',
+            ],
+            'scholarships' => [
+                'label' => 'Scholarships',
+                'view' => 'admin.sections.scholarships',
+            ],
+        ],
+        'OSAS / Calendar / Emergency' => [
+            'calendar' => [
+                'label' => 'Calendar',
+                'view' => 'admin.sections.calendar',
+            ],
+            'emergency-contacts' => [
+                'label' => 'Emergency Contacts',
+                'view' => 'admin.sections.emergency-contacts',
+            ],
+            'emergency-procedures' => [
+                'label' => 'Emergency Procedures',
+                'view' => 'admin.sections.emergency-procedures',
+            ],
+            'osas-profile' => [
+                'label' => 'OSAS Profile',
+                'view' => 'admin.sections.osas-profile',
+            ],
+            'osas-organizations' => [
+                'label' => 'Organizations',
+                'view' => 'admin.sections.osas-organizations',
+            ],
+            'osas-service-cards' => [
+                'label' => 'OSAS Service Cards',
+                'view' => 'admin.sections.osas-service-cards',
+            ],
+        ],
+    ];
+
     public function __construct(private LandingPageData $landingPageData) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('admin.dashboard', $this->landingPageData->adminDashboard());
+        $requestedSection = old(
+            '_section',
+            $request->query('section', session('_section', 'programs')),
+        );
+
+        $activeSection = 'programs';
+        $activeSectionPartial = self::DASHBOARD_SECTIONS['Academics']['programs']['view'];
+
+        foreach (self::DASHBOARD_SECTIONS as $domainSections) {
+            foreach ($domainSections as $sectionKey => $section) {
+                if ($requestedSection === $sectionKey) {
+                    $activeSection = $sectionKey;
+                    $activeSectionPartial = $section['view'];
+                    break 2;
+                }
+            }
+        }
+
+        return view('admin.dashboard', [
+            ...$this->landingPageData->adminDashboard(),
+            'dashboardSections' => self::DASHBOARD_SECTIONS,
+            'activeSection' => $activeSection,
+            'activeSectionPartial' => $activeSectionPartial,
+        ]);
     }
 
     public function storeProgram(Request $request): RedirectResponse

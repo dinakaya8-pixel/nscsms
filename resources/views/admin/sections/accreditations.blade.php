@@ -53,6 +53,7 @@
 
                     <form action="{{ route('accreditations.store') }}" :action="actionUrl" method="POST" class="space-y-4">
                         @csrf
+                        <input type="hidden" name="_section" value="{{ $activeSection }}">
                         <template x-if="editingId">
                             <input type="hidden" name="_method" value="PUT">
                         </template>
@@ -137,6 +138,7 @@
                                     </button>
                                     <form action="{{ route('accreditations.destroy', $card) }}" method="POST" onsubmit="return confirm('Delete this card?');">
                                         @csrf
+                                        <input type="hidden" name="_section" value="{{ $activeSection }}">
                                         @method('DELETE')
                                         <button type="submit" class="text-xs font-semibold text-red-600 hover:text-red-800 px-3 py-1.5 rounded-lg hover:bg-red-50 transition cursor-pointer">
                                             Delete
