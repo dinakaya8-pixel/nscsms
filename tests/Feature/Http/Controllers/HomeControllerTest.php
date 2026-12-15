@@ -20,6 +20,22 @@ class HomeControllerTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_landing_page_does_not_render_campus_statistics_highlights(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('1,500+')
+            ->assertDontSee('Years of Excellence');
+    }
+
+    public function test_landing_page_does_not_render_search_and_site_map_navigation(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('Search and Site Map')
+            ->assertDontSee("activeTab = 'more-sitemap'", false);
+    }
+
     public function test_landing_page_renders_accreditations_in_the_about_section(): void
     {
         Accreditation::create([
@@ -232,17 +248,16 @@ class HomeControllerTest extends TestCase
             ->assertViewHas('calendarEvents', fn (EloquentCollection $events): bool => $events->contains('id', $event->id));
     }
 
-    public function test_landing_page_displays_medical_and_dental_services_on_the_health_tab(): void
+    public function test_landing_page_displays_the_protocol_layout_on_the_health_tab(): void
     {
         $this->get('/')
             ->assertOk()
             ->assertSee("activeTab === 'more-health'", false)
+            ->assertSee('Safety and Health Office Protocol')
             ->assertSee('Health Protocols')
-            ->assertSee('Medical and Dental')
-            ->assertSee('School Physician')
-            ->assertSee('School Dentist')
-            ->assertSee('routine health examinations, consultations, and minor treatment')
-            ->assertSee('routine dental examinations, consultations, and minor treatment');
+            ->assertDontSee('Medical and Dental')
+            ->assertDontSee('School Physician')
+            ->assertDontSee('School Dentist');
     }
 
     public function test_landing_page_displays_guidance_and_counseling_services_in_more(): void

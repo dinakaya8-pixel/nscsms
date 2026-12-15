@@ -32,6 +32,7 @@ class DatabaseSeeder extends Seeder
             BasicEducationSeeder::class,
             NewsItemSeeder::class,
             EnrollmentStepSeeder::class,
+            HealthProtocolSeeder::class,
         ]);
     }
 }

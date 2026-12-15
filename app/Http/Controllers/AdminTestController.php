@@ -98,6 +98,10 @@ class AdminTestController extends Controller
                 'label' => 'OSAS Service Cards',
                 'view' => 'admin.sections.osas-service-cards',
             ],
+            'health-protocols' => [
+                'label' => 'Health Protocols',
+                'view' => 'admin.sections.health-protocols',
+            ],
         ],
     ];
 

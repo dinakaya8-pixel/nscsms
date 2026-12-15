@@ -13,6 +13,7 @@ use App\Models\EnrollmentFaq;
 use App\Models\EnrollmentRequirement;
 use App\Models\EnrollmentStep;
 use App\Models\Facility;
+use App\Models\HealthProtocol;
 use App\Models\NewsItem;
 use App\Models\OfficeDirectory;
 use App\Models\OsasOrganization;
@@ -109,6 +110,7 @@ class LandingPageData
             'scholarships' => $this->tableData('scholarships', Scholarship::class),
             'emergencyContacts' => $this->tableData('emergency_contacts', EmergencyContact::class),
             'emergencyProcedures' => $this->tableData('emergency_procedures', EmergencyProcedure::class),
+            'healthProtocols' => $this->healthProtocols(),
             'osasProfile' => Schema::hasTable('osas_profiles') ? OsasProfile::query()->first() : null,
             'osasOrganizations' => $this->tableData('osas_organizations', OsasOrganization::class),
             'osasServiceCards' => $this->tableData('osas_service_cards', OsasServiceCard::class),
@@ -174,6 +176,19 @@ class LandingPageData
         return Schema::hasTable('accreditations')
             ? Accreditation::query()->orderBy('sort_order')->orderBy('id')->get()
             : collect();
+    }
+
+    private function healthProtocols(): Collection
+    {
+        if (! Schema::hasTable('health_protocols') || ! Schema::hasTable('health_protocol_items')) {
+            return collect();
+        }
+
+        return HealthProtocol::query()
+            ->with('items')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
     }
 
     private function boardMembers(): array

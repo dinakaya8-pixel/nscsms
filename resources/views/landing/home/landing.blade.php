@@ -261,56 +261,6 @@
                 </div>
             </section>
 
-            <!-- Campus Stats Highlights Section -->
-            <section class="relative w-full py-16 sm:py-20 my-6 overflow-hidden">
-                <img
-                    src="{{ asset('images/nsc-people.jpg') }}"
-                    alt="Northern Samar Colleges Campus Life"
-                    class="absolute inset-0 w-full h-full object-cover object-center"
-                >
-                <div class="absolute inset-0 bg-gradient-to-b from-slate-50/90 via-[#062110]/25 to-slate-50/90 pointer-events-none"></div>
-
-                <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-                        <div class="bg-white/85 backdrop-blur-md border border-white/80 rounded-2xl p-6 sm:p-7 shadow-lg hover:bg-white hover:-translate-y-0.5 transition-all">
-                            <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                                1,500+
-                            </div>
-                            <div class="text-xs font-bold uppercase tracking-wider text-slate-600 mt-1.5">
-                                Students
-                            </div>
-                        </div>
-
-                        <div class="bg-white/85 backdrop-blur-md border border-white/80 rounded-2xl p-6 sm:p-7 shadow-lg hover:bg-white hover:-translate-y-0.5 transition-all">
-                            <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                                70+
-                            </div>
-                            <div class="text-xs font-bold uppercase tracking-wider text-slate-600 mt-1.5">
-                                Faculty &amp; Staff
-                            </div>
-                        </div>
-
-                        <div class="bg-white/85 backdrop-blur-md border border-white/80 rounded-2xl p-6 sm:p-7 shadow-lg hover:bg-white hover:-translate-y-0.5 transition-all border-b-4 border-b-[#0b381b]">
-                            <div class="text-3xl sm:text-4xl font-extrabold text-[#0b381b] tracking-tight">
-                                15
-                            </div>
-                            <div class="text-xs font-bold uppercase tracking-wider text-slate-600 mt-1.5">
-                                Academic Programs
-                            </div>
-                        </div>
-
-                        <div class="bg-white/85 backdrop-blur-md border border-white/80 rounded-2xl p-6 sm:p-7 shadow-lg hover:bg-white hover:-translate-y-0.5 transition-all">
-                            <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                                35
-                            </div>
-                            <div class="text-xs font-bold uppercase tracking-wider text-slate-600 mt-1.5">
-                                Years of Excellence
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
             <!-- News & Events Section (DYNAMIC DATABASE LOOP) -->
             <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
                 <div class="flex flex-col md:flex-row md:items-end justify-between mb-10">

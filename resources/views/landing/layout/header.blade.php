@@ -255,10 +255,6 @@
                                         <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">NSC-SMS Portal</div>
                                         <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Student &amp; faculty portal</p>
                                     </a>
-                                    <a href="#sitemap" @click.prevent="activeTab = 'more-sitemap'; window.scrollTo({top: 0, behavior: 'smooth'})" :class="activeTab === 'more-sitemap' ? 'bg-emerald-50/90' : ''" class="block p-2.5 -mx-2.5 rounded-xl hover:bg-emerald-50/70 transition group/item">
-                                        <div class="text-sm font-semibold text-slate-900 group-hover/item:text-[#0b381b]">Search and Site Map</div>
-                                        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Find what you need</p>
-                                    </a>
                                 </div>
                             </div>
 

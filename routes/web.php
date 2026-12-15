@@ -15,6 +15,7 @@ use App\Http\Controllers\EnrollmentFaqController;
 use App\Http\Controllers\EnrollmentRequirementController;
 use App\Http\Controllers\EnrollmentStepController;
 use App\Http\Controllers\FacilityController;
+use App\Http\Controllers\HealthProtocolController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OfficeDirectoryController;
 use App\Http\Controllers\OsasOrganizationController;
@@ -100,6 +101,7 @@ Route::middleware(['auth', 'admin', 'admin-dashboard-section'])->group(function 
     Route::delete('/emergency-procedures/{emergencyProcedure}', [EmergencyProcedureController::class, 'destroy'])->name('emergency-procedures.destroy');
 
     Route::post('/osas-profile', [OsasProfileController::class, 'save'])->name('osas-profile.save');
+    Route::post('/health-protocols', [HealthProtocolController::class, 'save'])->name('health-protocols.save');
 
     Route::post('/osas-organizations', [OsasOrganizationController::class, 'store'])->name('osas-organizations.store');
     Route::put('/osas-organizations/{osasOrganization}', [OsasOrganizationController::class, 'update'])->name('osas-organizations.update');
