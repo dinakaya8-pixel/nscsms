@@ -4,7 +4,7 @@
             
             <!-- Left: Real Logo Image + Stacked Title with Green Divider -->
             <a href="/" class="flex items-center space-x-3 group">
-                <img src="{{ asset('images/nsc-logo.png') }}" alt="NSC Logo" class="w-10 h-10 sm:w-11 sm:h-12 object-contain shrink-0">
+                <img src="{{ asset('images/nsc-logo.png') }}" alt="NSC Logo" class="nsc-logo-backdrop w-10 h-10 sm:w-12 sm:h-12 object-contain p-1 shrink-0">
                 
                 <div class="flex flex-col">
                     <span class="font-serif text-sm sm:text-lg font-bold tracking-wide text-slate-900 uppercase leading-tight">
@@ -286,8 +286,13 @@
                 </div>
             </nav>
 
-            <!-- Mobile Hamburger Button -->
-            <div class="flex lg:hidden">
+            <div class="hidden lg:block">
+                @include('components.theme-toggle')
+            </div>
+
+            <!-- Mobile Hamburger and Theme Buttons -->
+            <div class="flex items-center gap-2 lg:hidden">
+                @include('components.theme-toggle')
                 <button @click="mobileMenuOpen = !mobileMenuOpen" type="button" class="p-2 rounded-lg text-slate-700 hover:text-[#0b381b] hover:bg-slate-100 focus:outline-hidden">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path x-show="!mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $detail->title }} — Northern Samar Colleges</title>
+    @include('components.theme-init')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
@@ -46,9 +47,12 @@
                 <span>Back to Programs</span>
             </a>
 
-            <span class="text-xs font-extrabold uppercase tracking-widest text-slate-500">
-                {{ $detail->code }}
-            </span>
+            <div class="flex items-center gap-3">
+                <span class="text-xs font-extrabold uppercase tracking-widest text-slate-500">
+                    {{ $detail->code }}
+                </span>
+                @include('components.theme-toggle')
+            </div>
         </div>
     </header>
 

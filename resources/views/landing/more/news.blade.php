@@ -218,7 +218,7 @@
                             src="{{ asset('images/nsc-logo.png') }}"
                             alt="Northern Samar Colleges"
                             onerror="this.style.display='none'"
-                            class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0 mt-0.5"
+                            class="nsc-logo-backdrop w-10 h-10 rounded-full object-contain p-1 shrink-0 mt-0.5"
                         >
                         <div class="min-w-0">
                             <div class="text-sm font-bold text-slate-900 leading-tight">Northern Samar Colleges</div>
@@ -277,7 +277,7 @@
                                 src="{{ asset('images/nsc-logo.png') }}"
                                 alt="NSC Emblem"
                                 onerror="this.style.display='none'"
-                                class="w-10 h-10 rounded-md object-contain border border-slate-200/80 p-1 shrink-0"
+                                class="nsc-logo-backdrop w-10 h-10 object-contain p-1 shrink-0"
                             >
                             <div>
                                 <h3 class="text-sm font-bold text-slate-900 leading-snug">About NSC</h3>

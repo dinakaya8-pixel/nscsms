@@ -13,7 +13,7 @@ use Illuminate\View\View;
 class AdminTestController extends Controller
 {
     private const DASHBOARD_SECTIONS = [
-        'Hero / News' => [
+        'Communications' => [
             'news' => [
                 'label' => 'News & Events',
                 'view' => 'admin.sections.news',

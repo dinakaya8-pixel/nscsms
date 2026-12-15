@@ -1,7 +1,174 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+
+:root {
+    color-scheme: light;
+}
+
+.dark {
+    color-scheme: dark;
+}
+
+.nsc-logo-backdrop {
+    background-color: #f8fafc;
+    border: 1px solid #e4e4e7;
+    border-radius: 50%;
+}
+
+html.dark body {
+    background-color: #18181b;
+    color: #e4e4e7;
+}
+
+html.dark [class~="bg-white"] {
+    background-color: #27272a;
+}
+
+html.dark [class~="bg-white/50"],
+html.dark [class~="bg-white/70"],
+html.dark [class~="bg-white/95"] {
+    background-color: rgb(39 39 42 / 0.95);
+}
+
+html.dark [class~="bg-slate-50"],
+html.dark [class~="bg-slate-50/60"],
+html.dark [class~="bg-slate-50/70"],
+html.dark [class~="bg-slate-50/90"] {
+    background-color: #18181b;
+}
+
+html.dark [class~="bg-slate-100"],
+html.dark [class~="bg-slate-100/90"] {
+    background-color: #27272a;
+}
+
+html.dark [class~="bg-slate-200"] {
+    background-color: #3f3f46;
+}
+
+html.dark [class~="bg-slate-300"] {
+    background-color: #52525b;
+}
+
+html.dark [class~="bg-emerald-50"],
+html.dark [class~="bg-emerald-50/70"],
+html.dark [class~="bg-emerald-50/90"] {
+    background-color: #27272a;
+}
+
+html.dark [class~="bg-emerald-100"] {
+    background-color: #3f3f46;
+}
+
+html.dark [class~="text-slate-900"] {
+    color: #fafafa;
+}
+
+html.dark [class~="text-slate-800"] {
+    color: #e4e4e7;
+}
+
+html.dark [class~="text-slate-700"],
+html.dark [class~="text-slate-600"] {
+    color: #d4d4d8;
+}
+
+html.dark [class~="text-slate-500"],
+html.dark [class~="text-slate-400"] {
+    color: #a1a1aa;
+}
+
+html.dark [class~="text-slate-300"] {
+    color: #d4d4d8;
+}
+
+html.dark [class~="text-[#0b381b]"],
+html.dark [class~="hover:text-[#0b381b]"]:hover {
+    color: #d4d4d8;
+}
+
+html.dark [class~="text-emerald-700"],
+html.dark [class~="text-emerald-800"],
+html.dark [class~="text-emerald-900"] {
+    color: #d4d4d8;
+}
+
+html.dark [class~="bg-amber-300"][class~="text-slate-900"],
+html.dark [class~="bg-amber-300/90"][class~="text-slate-900"],
+html.dark [class~="bg-amber-400"][class~="text-slate-900"] {
+    color: #18181b;
+}
+
+html.dark [class~="hover:bg-amber-300"]:hover,
+html.dark [class~="hover:bg-amber-400"]:hover {
+    color: #18181b;
+}
+
+html.dark [class~="border-slate-200"],
+html.dark [class~="border-slate-200/60"],
+html.dark [class~="border-slate-200/70"],
+html.dark [class~="border-slate-200/80"],
+html.dark [class~="border-slate-200/90"] {
+    border-color: #3f3f46;
+}
+
+html.dark [class~="border-slate-300"] {
+    border-color: #52525b;
+}
+
+html.dark [class~="placeholder-slate-400"]::placeholder {
+    color: #a1a1aa;
+}
+
+html.dark input,
+html.dark textarea,
+html.dark select {
+    background-color: #27272a;
+    color: #fafafa;
+}
+
+html.dark .admin-theme [class*="hover:bg-slate-50"]:hover,
+html.dark .admin-theme [class*="hover:bg-slate-100"]:hover,
+html.dark .admin-theme [class*="hover:bg-slate-200"]:hover,
+html.dark .admin-theme [class*="hover:bg-white"]:hover,
+html.dark .admin-theme [class*="hover:bg-emerald-50"]:hover,
+html.dark .admin-theme [class*="hover:bg-emerald-100"]:hover {
+    background-color: #3f3f46;
+    color: #f4f4f5;
+}
+
+html.dark .admin-theme [class*="hover:bg-red-"]:hover {
+    background-color: #450a0a;
+    color: #fecaca;
+}
+
+html.dark .admin-theme [class*="hover:bg-amber-"]:hover {
+    background-color: #78350f;
+    color: #fef3c7;
+}
+
+html.dark .admin-theme [class*="hover:text-slate-"]:hover,
+html.dark .admin-theme [class*="hover:text-emerald-"]:hover {
+    color: #e4e4e7;
+}
+
+html.dark .admin-theme [class*="hover:text-red-"]:hover {
+    color: #fecaca;
+}
+
+html.dark .admin-theme [class*="file:bg-emerald-50"]::file-selector-button {
+    background-color: #3f3f46;
+    color: #e4e4e7;
+}
+
+html.dark .admin-theme [class*="hover:file:bg-emerald-100"]:hover::file-selector-button {
+    background-color: #52525b;
+    color: #fafafa;
+}
 
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',

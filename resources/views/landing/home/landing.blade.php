@@ -153,7 +153,7 @@
                 </div>
 
                 <!-- Bottom Row: Compact Educational Philosophy Summary -->
-                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/90 shadow-xs">
+                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/90 shadow-xs dark:bg-neutral-900 dark:border-neutral-700">
                     <div class="mb-6">
                         <div class="flex items-center space-x-2 text-[#0b381b] text-xs font-bold uppercase tracking-widest mb-1.5">
                             <span class="w-5 h-[2px] bg-[#0b381b] rounded-full"></span>
@@ -165,19 +165,19 @@
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                        <div class="p-5 rounded-xl bg-slate-50/80 border border-slate-200/70 hover:border-[#0b381b]/30 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300">
+                        <div class="p-5 rounded-xl bg-slate-50/80 border border-slate-200/70 hover:border-[#0b381b]/30 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 dark:bg-neutral-800 dark:border-neutral-700">
                             <span class="inline-block w-2 h-2 rounded-full bg-[#0b381b] mb-2.5"></span>
                             <strong class="block text-slate-900 font-bold mb-1">Holistic &amp; Lifelong Growth</strong>
                             Develops the total person and nurtures creative, critical thinkers and lifelong learners.
                         </div>
 
-                        <div class="p-5 rounded-xl bg-slate-50/80 border border-slate-200/70 hover:border-[#0b381b]/30 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300">
+                        <div class="p-5 rounded-xl bg-slate-50/80 border border-slate-200/70 hover:border-[#0b381b]/30 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 dark:bg-neutral-800 dark:border-neutral-700">
                             <span class="inline-block w-2 h-2 rounded-full bg-amber-500 mb-2.5"></span>
                             <strong class="block text-slate-900 font-bold mb-1">Family &amp; Moral Character</strong>
                             Partners with families to form competent, enterprising individuals who make morally upright choices.
                         </div>
 
-                        <div class="p-5 rounded-xl bg-slate-50/80 border border-slate-200/70 hover:border-[#0b381b]/30 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 md:col-span-2 lg:col-span-1">
+                        <div class="p-5 rounded-xl bg-slate-50/80 border border-slate-200/70 hover:border-[#0b381b]/30 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 md:col-span-2 lg:col-span-1 dark:bg-neutral-800 dark:border-neutral-700">
                             <span class="inline-block w-2 h-2 rounded-full bg-[#0b381b] mb-2.5"></span>
                             <strong class="block text-slate-900 font-bold mb-1">Community Upliftment</strong>
                             Responds to community needs to help uplift society's moral, cultural, and material well-being.

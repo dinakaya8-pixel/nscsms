@@ -4,9 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Admin Login | {{ config('app.name', 'NSC-SMS') }}</title>
+    @include('components.theme-init')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
+<body class="admin-theme min-h-screen bg-slate-100 text-slate-800 antialiased">
+    <div class="fixed right-4 top-4 z-10">
+        @include('components.theme-toggle')
+    </div>
     <main class="flex min-h-screen items-center justify-center px-4 py-12">
         <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-xl">
             <div class="mb-8 text-center">

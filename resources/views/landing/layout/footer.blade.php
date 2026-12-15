@@ -5,7 +5,7 @@
                 
                 <!-- Column 1: Brand / Real Logo Image Area -->
                 <div class="sm:col-span-2 lg:col-span-1 flex flex-col items-center sm:items-start text-center sm:text-left">
-                    <img src="{{ asset('images/nsc-logo.png') }}" alt="NSC Footer Logo" class="w-16 h-16 sm:w-20 sm:h-20 object-contain mb-4">
+                    <img src="{{ asset('images/nsc-logo.png') }}" alt="NSC Footer Logo" class="nsc-logo-backdrop w-16 h-16 sm:w-20 sm:h-20 rounded-full object-contain p-2 mb-4">
                     <h4 class="font-bold text-white tracking-wide text-sm">NSC SYSTEM</h4>
                     <p class="text-xs text-emerald-200/80 mt-1">Official Management Portal</p>
                 </div>
