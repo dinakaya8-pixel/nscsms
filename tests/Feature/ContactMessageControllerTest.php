@@ -32,7 +32,14 @@ class ContactMessageControllerTest extends TestCase
         ])
             ->post(route('contact-messages.store'), $payload)
             ->assertRedirect(route('home', ['tab' => 'about-contact']))
-            ->assertSessionHas('contact_success');
+            ->assertSessionHas(
+                'contact_success',
+                'Thank you! Your inquiry has been received. We will send our response to the email address you provided.',
+            );
+
+        $this->get(route('home', ['tab' => 'about-contact']))
+            ->assertOk()
+            ->assertSee('We will send our response to the email address you provided.');
 
         $this->assertDatabaseCount('contact_messages', 1);
         $this->assertDatabaseHas('contact_messages', [
@@ -275,7 +282,7 @@ class ContactMessageControllerTest extends TestCase
         $this->assertNotNull($message->read_at);
 
         $this->patch(route('admin.contact-messages.update', $message), ['status' => 'unread'])
-            ->assertRedirect()
+            ->assertRedirect(route('admin.contact-messages.index'))
             ->assertSessionHas('success', 'Contact message marked as unread.');
 
         $message->refresh();

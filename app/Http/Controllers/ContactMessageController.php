@@ -57,7 +57,7 @@ class ContactMessageController extends Controller
                 }
 
                 return redirect()->route('home', ['tab' => 'about-contact'])
-                    ->with('contact_success', 'Thank you! Your inquiry has been received by Northern Samar Colleges.');
+                    ->with('contact_success', 'Thank you! Your inquiry has been received. We will send our response to the email address you provided.');
             });
         } catch (LockTimeoutException) {
             return $this->duplicateResponse();
@@ -137,6 +137,10 @@ class ContactMessageController extends Controller
         };
 
         $contactMessage->update($attributes);
+
+        if ($validated['status'] === 'unread') {
+            return redirect()->route('admin.contact-messages.index')->with('success', $message);
+        }
 
         return back()->with('success', $message);
     }
