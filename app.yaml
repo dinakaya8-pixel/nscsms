@@ -1,0 +1,15 @@
+kind: wasmer.io/App.v0
+owner: dinakaya8
+name: nscsms
+package: .
+
+env:
+  DB_CONNECTION: mysql
+
+capabilities:
+  database:
+    engine: mysql
+
+scaling:
+  mode: single_concurrency
+app_id: da_RxJIdtAU5aGW
